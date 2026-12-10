@@ -84,8 +84,9 @@ areas:
       '4': 'Literal and reference integrity: COD-C4A is an embedded fragment in another language (SQL, CSS, a
         header or policy value, JSON or YAML, a template tag) with a syntax error, COD-C4B a string or declarative
         reference that is misspelled and silently matches nothing, COD-C4C one key defined twice with conflicting
-        contents where one silently wins. A code identifier that is unbound and raises is COD-D3D; broken placeholders
-        in a translation are LNG-D2A; identical duplicates with no behavioural effect are QAL-D1B.'
+        contents where one silently wins. A code-level identifier or member that is not bound is COD-D3D, whether
+        it raises or resolves to undefined or None; broken placeholders in a translation are LNG-D2A; identical
+        duplicates with no behavioural effect are QAL-D1B.'
       '5': 'Absent versus default values: COD-C5A is an empty or absent restriction read as everything (or nothing)
         against its intent, COD-C5B a legitimate falsy value treated as absent or a presence test standing in
         for the value, COD-C5C a default written over a value the user saved. A security control that fails open
@@ -770,7 +771,8 @@ entries:
           disabled account or a recorded payment, that the user is told succeeded
       lower_when:
       - to: LOW
-        condition: the unsaved value is derived or cached and is recomputed on the next read
+        condition: the lost change is per-session interface state, such as a sort order or panel layout, that
+          the user sees revert and can re-apply
     notes: '0.7.0 gap code from the X0X harvest: reviewers filed this hazard under COD-X0X (no code fits) 16 times
       on 9 distinct target repositories, and adversarial verification against the catalog found no existing home.'
   COD-C1A:
@@ -961,24 +963,32 @@ entries:
     definition: 'A regex, glob or LIKE pattern is built wrongly: anchors are missing, a metacharacter is unescaped
       or escaped twice, a character class has an unintended range, or a quantifier or group is misplaced. The
       pattern matches inputs its author did not intend, or misses ones the author did.'
-    criteria: Qualifies when the construction of a pattern is wrong (anchoring, escaping, class range, quantifier
+    criteria: 'Qualifies when the construction of a pattern is wrong (anchoring, escaping, class range, quantifier
       or grouping), so it accepts or rejects a concrete input contrary to its evident intent. Evidence names the
       pattern, the construction error, and an input it wrongly matches or misses. A correctly built pattern that
       is too narrow for a valid input variant is COD-C2C; catastrophic backtracking is SEC-H4A; a raw prefix or
       substring comparison with no pattern is COD-C2F; untrusted text spliced into a query language is SEC-A3A
-      or SEC-A5A.
+      or SEC-A5A. When the over-match lets an untrusted party pass a security gate, cite the gate''s SEC code:
+      a redirect allow-list is SEC-H2C, a CORS origin check SEC-H2B, a message-event origin SEC-H2E, an OAuth
+      redirect_uri SEC-H3B, a path root SEC-D1A.'
     see_also:
     - COD-C2C
     - COD-C2F
+    - COD-C4A
     - SEC-A5A
+    - SEC-D1A
+    - SEC-H2B
+    - SEC-H2C
+    - SEC-H2E
+    - SEC-H3B
     - SEC-H4A
     severity_range:
       floor: LOW
       ceiling: HIGH
       raise_when:
       - to: HIGH
-        condition: the pattern is a security or validation gate, such as an allow-list, an origin or redirect
-          check, or an input validator, and the over-match admits a value the gate exists to reject
+        condition: the pattern validates data before it is stored, such as an import, form or record-format validator,
+          and the mismatch admits malformed records that later readers trust
       lower_when:
       - to: LOW
         condition: the pattern only filters display or log output
@@ -997,9 +1007,10 @@ entries:
     criteria: Qualifies when a containment or identity decision compares strings by prefix, suffix or substring
       without requiring a separator boundary or an exact match, so a concrete sibling or variant value wrongly
       passes. Evidence names the comparison and a sibling value that passes. Equal identifiers that fail to match
-      because one is not normalized is COD-C2D, the false-negative mirror; an attacker path escaping a root through
-      ../ is SEC-D1A; a message-event origin compared by prefix is SEC-H2E; an OAuth redirect_uri matched by prefix
-      is SEC-H3B; a malformed regex is COD-C2E.
+      because one is not normalized is COD-C2D, the false-negative mirror; when an untrusted party can choose
+      the sibling value to pass a path allow-list or root-containment check, cite SEC-D1A, which also covers an
+      attacker path escaping a root through ../; a message-event origin compared by prefix is SEC-H2E; an OAuth
+      redirect_uri matched by prefix is SEC-H3B; a malformed regex is COD-C2E.
     see_also:
     - COD-C2D
     - COD-C2E
@@ -1011,8 +1022,8 @@ entries:
       ceiling: HIGH
       raise_when:
       - to: HIGH
-        condition: the comparison gates access, such as a path allow-list, a tenant or package scope, or a trusted-host
-          check, and an untrusted party can choose the sibling value
+        condition: the comparison assigns records or requests to a tenant, package or account scope, so data reaches
+          or is changed under the wrong owner
       lower_when:
       - to: LOW
         condition: the wrongly matched values only change grouping or display
@@ -1155,9 +1166,11 @@ entries:
       and states the rule broken and the resulting failure or lost effect. A well-formed regex that rejects a
       valid variant is COD-C2C; a schema stricter than its producer is COD-D1B; a well-formed reference to a misspelled
       name is COD-C4B; broken placeholders or markup in a translated catalog value are LNG-D2A; untrusted data
-      breaking out of a query is SEC-A3A or SEC-A5A.
+      breaking out of a query is SEC-A3A or SEC-A5A. A regex, glob or LIKE pattern built wrongly, including a
+      syntax error, is COD-C2E.
     see_also:
     - COD-C2C
+    - COD-C2E
     - COD-C4B
     - COD-D1B
     - LNG-D2A
@@ -1188,8 +1201,9 @@ entries:
       the reference as written, the name it should match, and the silent no-op or fallback. A spelling error in
       user-facing text is QAL-C2E; the same identifier in another form (case, prefix, separator) that normalization
       would fix is COD-C2D; a producer emitting a key outside the shared vocabulary is COD-C3C; a translation
-      key missing from the catalog is LNG-D1A; a referenced file that does not exist is ARC-D3A; a code identifier
-      that is unbound and raises when reached is COD-D3D.
+      key missing from the catalog is LNG-D1A; a referenced file that does not exist is ARC-D3A; a code-level
+      identifier, import or member reference that is not bound is COD-D3D whether it raises or silently resolves
+      to undefined or None; this code covers string and declarative references only.
     see_also:
     - ARC-D3A
     - COD-C2D
@@ -1228,12 +1242,13 @@ entries:
       in two places that should share one definition is QAL-D1B; two separate sources of truth that diverge are
       ARC-G1B; one mapping table copied across files is ARC-A3B, and a hand-kept mirror registry with no parity
       check is ARC-A4C; a missing database uniqueness constraint is DAT-A1B; dedup that merges distinct entries
-      on a coarse key is COD-E1A.
+      on a coarse key is COD-E1A. Distinct records whose derived keys collide are COD-E4C.
     see_also:
     - ARC-A3B
     - ARC-A4C
     - ARC-G1B
     - COD-E1A
+    - COD-E4C
     - DAT-A1B
     - QAL-D1B
     severity_range:
@@ -1264,7 +1279,9 @@ entries:
       empty or absent value, and the resulting behaviour. A security control that opens when its configuration
       is missing is ARC-F2E, and a config loader that defaults to permissive is COD-B1A; missing and empty taking
       different undocumented paths is ARC-D2B; a nullable column overloaded as a wildcard is DAT-A1D; a legitimate
-      falsy value treated as absent is COD-C5B.
+      falsy value treated as absent is COD-C5B. An empty restriction inside a security or enforcement control
+      (a policy allow-list, an auth or permission filter) is ARC-F2E; this code covers application logic, and
+      its access-grant rung means grants made by application logic only.
     see_also:
     - ARC-D2B
     - ARC-F2E
@@ -1277,7 +1294,8 @@ entries:
       ceiling: HIGH
       raise_when:
       - to: HIGH
-        condition: the all-records reading drives a delete, a bulk update or an access grant
+        condition: the all-records reading drives a delete, a bulk update, or an access grant made by application
+          logic (such as an empty role or id set read as all)
       lower_when:
       - to: LOW
         condition: the wrong reading only changes what a read-only listing shows
@@ -1649,9 +1667,11 @@ entries:
       or silently binds to an unintended global.
     criteria: Qualifies when a reachable product-code path refers to a name or member that does not exist in its
       scope or build configuration. Evidence names the reference, the scope or configuration where it is unbound,
-      and the path that reaches it. The test-code form is TST-C5A; a misspelled string or declarative reference
-      that silently matches nothing is COD-C4B; a variable that exists but is assigned only on some paths is COD-E2D;
-      a call with the wrong arguments to a name that does exist is COD-D3E; a missing referenced file is ARC-D3A.
+      and the path that reaches it. The test-code form is TST-C5A; a code-level identifier, import or member reference
+      belongs here whether it raises or silently resolves to undefined or None, and only a string or declarative
+      reference (a key, selector, flag or mode string) that matches nothing is COD-C4B; a variable that exists
+      but is assigned only on some paths is COD-E2D; a call with the wrong arguments to a name that does exist
+      is COD-D3E; a missing referenced file is ARC-D3A.
     see_also:
     - ARC-D3A
     - COD-C4B
@@ -2342,9 +2362,11 @@ entries:
       records that collide, and the effect. Dedup that discards an entry sharing a coarse key is COD-E1A; a key
       that changes between runs is ARC-D1C; equal identifiers failing to match is COD-C2D; a missing database
       unique constraint is DAT-A1B; an external identity mapped to a local account by a non-unique key is SEC-H3D.
+      One key defined twice in a registry or literal with conflicting contents is COD-C4C.
     see_also:
     - ARC-D1C
     - COD-C2D
+    - COD-C4C
     - COD-E1A
     - DAT-A1B
     - SEC-H3D
@@ -3276,19 +3298,20 @@ entries:
     criteria: Qualifies when an expression's actual binding differs from its intended grouping and the result
       differs for some input. Evidence shows how the expression binds and an input for which the result differs.
       Precedence that is correct but hard to read is QAL-A2B; a reversed operator is COD-H2A; a condition fixed
-      for another reason is COD-H2B. A misgrouped query predicate that widens results past the user's scope stays
-      here and is raised.
+      for another reason is COD-H2B. When the misgrouped predicate is an authorization or ownership check that
+      an untrusted user can exploit to reach another user's or tenant's records, cite SEC-C1F.
     see_also:
     - COD-H2A
     - COD-H2B
     - QAL-A2B
+    - SEC-C1F
     severity_range:
       floor: LOW
       ceiling: HIGH
       raise_when:
       - to: HIGH
-        condition: the misgrouped predicate is in a query or access check and widens results past the current
-          user's or tenant's scope
+        condition: the misgrouped predicate selects records for a write or delete, so records outside the intended
+          set are changed
       lower_when:
       - to: LOW
         condition: the wrong value only affects display

@@ -726,7 +726,8 @@ entries:
     - Shipped commit-message template contains the typo 'kim port' instead of 'kimi port'
     criteria: Qualifies when text that ships to users or downstream tools (templates, messages, published docs)
       contains a spelling error. A misspelt identifier, key or command that breaks a lookup or invocation is a
-      correctness defect (COD-C4B, or COD-D3D when it raises), not this code.
+      correctness defect (COD-C4B for a string or declarative reference, COD-D3D for a code identifier or member),
+      not this code.
     see_also:
     - COD-C4B
     - LNG-A1A
@@ -867,10 +868,10 @@ entries:
     examples:
     - Ruff's `[tool.ruff.lint.pydocstyle] convention = "google"` is dead configuration because the "D" rule set
       that would consume it is never selected
-    criteria: Qualifies when a config setting has no effect because the feature, rule set or consumer that
-      reads it is not enabled or does not exist. If the setting makes a reader believe a policy or gate is
-      enforced when it is not, it is ARC-F1E. Contradictory lint settings are ARC-B1E. A lint gate whose scope
-      misses files is ARC-C1D.
+    criteria: Qualifies when a config setting has no effect because the feature, rule set or consumer that reads
+      it is not enabled or does not exist. If the setting makes a reader believe a policy or gate is enforced
+      when it is not, it is ARC-F1E. Contradictory lint settings are ARC-B1E. A lint gate whose scope misses files
+      is ARC-C1D. A function parameter or option accepted and never applied in code is COD-D4A.
     see_also:
     - ARC-B1E
     - ARC-D2D

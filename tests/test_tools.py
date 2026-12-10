@@ -149,16 +149,21 @@ class TestValidateRealDraft(unittest.TestCase):
                 "F": ("directionality", "directionality"),
             },
         }
+        # 0.7.0 gap codes added a second category to two seeded areas;
+        # every other area keeps exactly its plan category.
+        added = {
+            ("acc.yml", "A"): {"2": "state-and-semantics-fidelity"},
+            ("lng.yml", "D"): {"2": "catalog-value-integrity"},
+        }
         for fn, areas in expected.items():
             actual = docs[fn]["areas"]
             self.assertEqual(set(actual), set(areas), fn)
             for letter, (area_name, cat_name) in areas.items():
                 self.assertEqual(actual[letter]["name"], area_name,
                                  f"{fn} area {letter}")
-                # the seeded category 1 keeps its plan name; later categories
-                # (0.7.0 gap codes: ACC-A2, LNG-D2) may be added after it
-                self.assertEqual(actual[letter]["categories"]["1"], cat_name,
-                                 f"{fn} area {letter} category '1'")
+                want = {"1": cat_name, **added.get((fn, letter), {})}
+                got = {str(k): v for k, v in actual[letter]["categories"].items()}
+                self.assertEqual(got, want, f"{fn} area {letter} categories")
 
 
 class TestValidateSyntheticErrors(unittest.TestCase):

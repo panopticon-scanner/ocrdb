@@ -851,7 +851,8 @@ entries:
           token is sent to the attacker
       lower_when:
       - to: LOW
-        condition: the destination can change only through operator configuration
+        condition: the forwarded credential is a token scoped to a single read-only resource that expires within
+          minutes
     notes: '0.7.0 gap code from the X0X harvest: reviewers filed this hazard under SEC-X0X (no code fits) 22 times
       on 10 distinct target repositories, and adversarial verification against the catalog found no existing home.'
   SEC-B3F:
@@ -884,8 +885,8 @@ entries:
           list
       lower_when:
       - to: LOW
-        condition: the command runs in a single-user container or CI step whose process list no other principal
-          can read
+        condition: the argument holds a one-time or minutes-lived token that expires before a reader of the process
+          list could reuse it
     notes: '0.7.0 gap code from the X0X harvest: reviewers filed this hazard under SEC-X0X (no code fits) 6 times
       on 6 distinct target repositories, and adversarial verification against the catalog found no existing home.'
   SEC-B4A:
@@ -1149,6 +1150,7 @@ entries:
       with no exploitable ownership gap is COD-C2G.
     see_also:
     - COD-C2G
+    - COD-H2C
     - DAT-A1D
     - SEC-C1C
     severity_range:
@@ -1193,7 +1195,8 @@ entries:
         condition: the file is world-writable and a privileged process later executes or trusts its content
       lower_when:
       - to: LOW
-        condition: the host is single-user, such as a personal workstation or a single-purpose container
+        condition: the file holds a single-use secret, such as a one-time nonce or handshake token, that is deleted
+          as soon as the operation completes
     notes: '0.7.0 gap code from the X0X harvest: reviewers filed this hazard under SEC-X0X (no code fits) 56 times
       on 17 distinct target repositories, and adversarial verification against the catalog found no existing home.'
   SEC-C2A:
@@ -1357,8 +1360,7 @@ entries:
         condition: the shipped configuration binds the unauthenticated service to a public interface by default
       lower_when:
       - to: LOW
-        condition: the configuration is a clearly labelled development-only example that the production documentation
-          replaces
+        condition: the exposed service holds no data of its own and answers only read-only health or metrics queries
     notes: '0.7.0 gap code from the X0X harvest: reviewers filed this hazard under SEC-X0X (no code fits) 10 times
       on 6 distinct target repositories, and adversarial verification against the catalog found no existing home.'
   SEC-C3A:
@@ -1473,8 +1475,7 @@ entries:
         condition: the connection carries credentials or fetches code or configuration that is then executed
       lower_when:
       - to: LOW
-        condition: verification is disabled only behind an explicit opt-in flag that is off by default, or only
-          for a local test fixture
+        condition: verification is disabled only behind an explicit opt-in flag that is off by default
     notes: '0.7.0 gap code from the X0X harvest: reviewers filed this hazard under SEC-X0X (no code fits) 58 times
       on 18 distinct target repositories, and adversarial verification against the catalog found no existing home.'
   SEC-C3E:
@@ -1508,7 +1509,8 @@ entries:
         condition: the cleartext default applies to connections that cross the internet or another untrusted network
       lower_when:
       - to: LOW
-        condition: the same configuration restricts the connection to a private network segment
+        condition: the credential exchange is a challenge-response (such as SCRAM or digest) in which a captured
+          message cannot be replayed to authenticate
     notes: '0.7.0 gap code from the X0X harvest: reviewers filed this hazard under SEC-X0X (no code fits) 32 times
       on 17 distinct target repositories, and adversarial verification against the catalog found no existing home.'
   SEC-C4B:
@@ -1586,6 +1588,7 @@ entries:
       the tree is SEC-D1C. Resolving against the wrong base with no attacker is COD-E2B. A path from an operator-set
       environment variable falls under the operator-controlled-input modifier.
     see_also:
+    - COD-C2E
     - COD-C2F
     - COD-E2B
     - SEC-D1C
@@ -2412,6 +2415,7 @@ entries:
       origins together with credentials, so a hostile site can read authenticated responses (CWE-942). Missing
       CSRF protection is SEC-H2A. A postMessage handler with no exact origin check is SEC-H2E.
     see_also:
+    - COD-C2E
     - SEC-C2E
     - SEC-H2A
     - SEC-H2E
@@ -2439,6 +2443,7 @@ entries:
       (CWE-601). An OAuth redirect_uri validation gap is SEC-H3B. A javascript: link in rendered content is
       SEC-B1B. A redirect used to launder an SSRF fetch is cited at SEC-D2A.'
     see_also:
+    - COD-C2E
     - SEC-B1B
     - SEC-B3E
     - SEC-D2A
@@ -2489,6 +2494,7 @@ entries:
       test. Permissive CORS is SEC-H2B; a missing CSRF token is SEC-H2A; missing frame protection is SEC-H2D;
       DOM injection without the origin gap is SEC-B1C; a prefix comparison outside a message handler is COD-C2F.
     see_also:
+    - COD-C2E
     - COD-C2F
     - SEC-B1C
     - SEC-H2A
@@ -2539,6 +2545,7 @@ entries:
       to an attacker's host (CWE-601). A general application open redirect is SEC-H2C. A missing OAuth state parameter
       is SEC-H2A. An external identity mapped to a local account by a non-unique key is SEC-H3D.
     see_also:
+    - COD-C2E
     - COD-C2F
     - SEC-B3E
     - SEC-H2A
