@@ -12,29 +12,35 @@ guide: 'SEC covers defects an adversary or untrusted input can exploit, or that 
 areas:
   A:
     name: injection-and-unsafe-execution
-    guide: 'Untrusted data reaching an interpreter: shell/process (A1), language eval and deserialization
-      (A2), SQL (A3), XML entity processing (A4). Where a category pairs a demonstrated-dataflow code with
-      a heuristic sibling, cite the demonstrated code only when untrusted input is shown reaching the sink.'
+    guide: 'Untrusted data reaching an interpreter: shell/process (A1), language eval and deserialization (A2),
+      SQL (A3), XML entity processing (A4), and other query and filter languages such as LDAP, NoSQL or GraphQL
+      (A5). Where a category pairs a demonstrated-dataflow code with a heuristic sibling, cite the demonstrated
+      code only when untrusted input is shown reaching the sink.'
     categories:
       '1': command-execution
       '2': code-injection-and-deserialization
       '3': sql-injection
       '4': xml-and-entity-processing
+      '5': non-sql-query-injection
     category_guides:
       '1': SEC-A1A when untrusted input is shown to reach a shell or argv sink. SEC-A1B for a pattern-only
         subprocess flag with no dataflow. Bare-name PATH lookup on an attacker-writable path is SEC-D1B.
       '2': SEC-A2A for eval/exec of untrusted strings, SEC-A2B for deserializers that instantiate types (pickle,
         unsafe YAML). Build files that execute by design are SEC-E3A, not A2.
-      '3': SEC-A3A for untrusted input concatenated into SQL text instead of bound as a parameter. A slow
-        query is DAT-C1 (for example DAT-C1B, N+1); an unbounded result set is OPS-D1B.
+      '3': SEC-A3A for untrusted input concatenated into SQL text instead of bound as a parameter. A slow query
+        is DAT-C1 (for example DAT-C1B, N+1); an unbounded result set is OPS-D1B. Other query and filter languages
+        are SEC-A5A.
       '4': SEC-A4A when untrusted XML is parsed with entities or DTDs enabled. SEC-A4B for an XML-library
         rule hit with no dataflow or configuration evidence.
+      '5': SEC-A5A for untrusted input interpolated into a non-SQL query or filter language (LDAP, SCIM, SPARQL,
+        GraphQL, JMESPath, full-text MATCH, NoSQL operator objects) without that language's own escaping. SQL
+        is SEC-A3A; a wrongly built regex is COD-C2E.
   B:
     name: output-handling-and-data-exposure
-    guide: 'Content leaving the system unsafely: injection into generated output (B1), disclosure through
-      debug, errors and logs (B2), secrets at rest or in the environment (B3), personal-data handling (B4).
-      Choose by what leaks: markup or script (B1), runtime detail or credentials (B2), stored credentials
-      (B3), personal data (B4).'
+    guide: 'Content leaving the system unsafely: injection into generated output (B1), disclosure through debug,
+      errors and logs (B2), secrets at rest, in the environment, in process arguments or sent to the wrong host
+      (B3), personal-data handling (B4). Choose by what leaks: markup or script (B1), runtime detail or credentials
+      (B2), stored credentials (B3), personal data (B4).'
     categories:
       '1': output-encoding-and-report-hardening
       '2': information-disclosure
@@ -47,8 +53,11 @@ areas:
       '2': SEC-B2A is secrets through a debug endpoint, SEC-B2B credentials written to output or logs, SEC-B2C
         a redactor that exists but misses cases, SEC-B2D verbose errors with no secret in them. B2B and B2C
         differ on whether a redaction control exists.
-      '3': SEC-B3A only for a confirmed, real credential. Detector hits of unconfirmed validity are SEC-B3C.
-        SEC-B3B is secrets exposed through a subprocess inheriting the full environment.
+      '3': SEC-B3A only for a confirmed, real credential. Detector hits of unconfirmed validity are SEC-B3C. SEC-B3B
+        is secrets exposed through a subprocess inheriting the full environment. SEC-B3D is a live credential
+        stored in plaintext in a database or data file, SEC-B3E a credential attached to a request whose destination
+        is not validated, SEC-B3F a secret passed as a command-line argument. B3A and B3C are secrets in the repository;
+        B3D is secrets the running application stores.
       '4': SEC-B4A is personal data in logs. SEC-B4B (over-collection), SEC-B4C (retention) and SEC-B4D (subject-rights
         path) are distinct lifecycle defects; split a finding that cites more than one.
   C:
@@ -62,14 +71,19 @@ areas:
       '3': cryptography
       '4': logging-and-monitoring
     category_guides:
-      '1': SEC-C1C is a missing role/function check and SEC-C1F a missing per-object ownership check; split
-        a finding that cites both. SEC-C1B is a hidden backdoor trigger. SEC-C1D is a mutation through ambient
-        credentials or context in one script; when the finding is that sibling scripts gate inconsistently,
-        cite ARC-F1C. SEC-C1A is excess container privilege; SEC-C1E is root with no other excess.
+      '1': SEC-C1C is a missing role/function check and SEC-C1F a missing per-object ownership check; split a
+        finding that cites both. SEC-C1B is a hidden backdoor trigger. SEC-C1D is a mutation through ambient credentials
+        or context in one script; when the finding is that sibling scripts gate inconsistently, cite ARC-F1C.
+        SEC-C1A is excess container privilege; SEC-C1E is root with no other excess. SEC-C1G is a secrets or trusted
+        file created with a broad file mode.
       '2': SEC-C2A is no throttling, SEC-C2B a non-constant-time compare, SEC-C2C a response-discrepancy oracle.
-        All three often show up on one login endpoint; split them, do not merge.
-      '3': SEC-C3A is a weak PRNG for a security value, SEC-C3B a broken standard algorithm or mode, SEC-C3C
-        a non-cryptographic checksum used in a security role.
+        All three often show up on one login endpoint; split them, do not merge. SEC-C2D is a single-use proof
+        (a reset token, TOTP step or assertion) accepted again; SEC-C2E is shipped deployment config that exposes
+        a service with no authentication.
+      '3': 'SEC-C3A is a weak PRNG for a security value, SEC-C3B a broken standard algorithm or mode, SEC-C3C
+        a non-cryptographic checksum used in a security role. SEC-C3D is disabled TLS or SSH peer verification,
+        SEC-C3E a credential sent over a cleartext or downgradable transport: C3D has TLS without verification,
+        C3E has no TLS.'
       '4': SEC-C4B when no audit record is written. SEC-C4C when the record is written but destroyed through
         the channel it audits.
   D:
@@ -81,7 +95,8 @@ areas:
       '2': ssrf
     category_guides:
       '1': SEC-D1A is a ../ or absolute path escape, SEC-D1C symlink following during copy or extract, SEC-D1B
-        an attacker-writable search path for binaries, modules or plugins.
+        an attacker-writable search path for binaries, modules or plugins. SEC-D1D is a write to a predictable
+        path in a shared directory with no exclusive creation.
       '2': SEC-D2B for a user-influenced fetch with no allow-list (the precursor). SEC-D2A only when internal
         reach or an allow-list bypass is demonstrated.
   E:
@@ -134,9 +149,9 @@ areas:
         a disclosure process that is absent.
   H:
     name: web-session-and-browser-boundary
-    guide: 'Web-application boundaries: session lifecycle (H1), cross-site request controls (H2), token and
-      federation validation (H3), and adversarial request processing (H4: ReDoS and unbounded inbound size,
-      from any entry point, not only browsers). An outbound response read with no bound is SEC-F2A.'
+    guide: 'Web-application boundaries: session lifecycle (H1), cross-site request controls (H2), token and federation
+      validation (H3), and adversarial request processing (H4: ReDoS, unbounded inbound size and untrusted Host
+      headers, from any entry point, not only browsers). An outbound response read with no bound is SEC-F2A.'
     categories:
       '1': session-management
       '2': cross-site-request
@@ -145,12 +160,14 @@ areas:
     category_guides:
       '1': SEC-H1A is a session id not rotated at login, SEC-H1B missing cookie flags, SEC-H1C no expiry or
         invalidation.
-      '2': SEC-H2A is missing CSRF protection, SEC-H2B permissive CORS, SEC-H2C an open redirect, SEC-H2D
-        no frame protection.
+      '2': SEC-H2A is missing CSRF protection, SEC-H2B permissive CORS, SEC-H2C an open redirect, SEC-H2D no frame
+        protection. SEC-H2E is a postMessage handler with no exact origin check.
       '3': SEC-H3A is a JWT algorithm chosen by the token header, SEC-H3C missing exp/aud/iss checks, SEC-H3B
-        an OAuth redirect_uri matching gap (an app-level open redirect is SEC-H2C).
-      '4': SEC-H4A is a catastrophic-backtracking regex run on attacker input, SEC-H4B an unbounded inbound
-        body, upload or decompression. Outbound response size is SEC-F2A.
+        an OAuth redirect_uri matching gap (an app-level open redirect is SEC-H2C). SEC-H3D is an external identity
+        bound to a local account by a non-unique key.
+      '4': SEC-H4A is a catastrophic-backtracking regex run on attacker input, SEC-H4B an unbounded inbound body,
+        upload or decompression. Outbound response size is SEC-F2A. SEC-H4C is an untrusted Host or forwarded
+        header used to build absolute URLs.
 entries:
   SEC-A1A:
     name: os-command-injection
@@ -176,6 +193,8 @@ entries:
     see_also:
     - SEC-A1B
     - SEC-A2A
+    - SEC-A5A
+    - SEC-B3F
     - SEC-E3A
     severity_range:
       floor: MEDIUM
@@ -290,10 +309,13 @@ entries:
     - SQL injection via string concatenation with user input
     - 'Known vulnerable code pattern: SQL injection via string concatenation'
     criteria: Qualifies when SQL text is built by concatenating or interpolating a non-constant value instead
-      of binding it as a parameter (CWE-89). The CRITICAL default requires untrusted input shown reaching
-      the interpolated value. A rule or pattern hit with no untrusted source shown qualifies only at the lowered
-      grade (see lower_when). Identifier interpolation from a fixed allow-list does not qualify. A slow query
-      is DAT-C1B; an unbounded result set is OPS-D1B; injection into a shell is SEC-A1A.
+      of binding it as a parameter (CWE-89). The CRITICAL default requires untrusted input shown reaching the
+      interpolated value. A rule or pattern hit with no untrusted source shown qualifies only at the lowered grade
+      (see lower_when). Identifier interpolation from a fixed allow-list does not qualify. A slow query is DAT-C1B;
+      an unbounded result set is OPS-D1B; injection into a shell is SEC-A1A. Injection into a non-SQL query or
+      filter language is SEC-A5A.
+    see_also:
+    - SEC-A5A
     severity_range:
       floor: LOW
       ceiling: CRITICAL
@@ -357,6 +379,41 @@ entries:
     severity_range:
       floor: LOW
       ceiling: LOW
+  SEC-A5A:
+    name: non-sql-query-language-injection
+    default_severity: HIGH
+    status: active
+    provenance:
+    - corpus
+    recurrence: 6
+    cwe:
+    - CWE-90
+    - CWE-943
+    definition: An untrusted value is interpolated without context-correct escaping into a non-SQL query or filter
+      language (LDAP, a SCIM filter, SPARQL, GraphQL, JMESPath, a full-text MATCH expression, a NoSQL operator
+      object), so its metacharacters change the query's meaning.
+    criteria: Qualifies when query or filter text in a non-SQL language is built by concatenation or formatting
+      with a value from an untrusted source, and that language's own escaping or parameterisation is absent or
+      replaced by another language's escaping. Evidence names the source, the query builder and the language.
+      SQL is SEC-A3A; shell or argv is SEC-A1A; language eval is SEC-A2A; a regex built wrongly from user text
+      is COD-C2E, or SEC-H4A when it backtracks catastrophically; markup in generated output is SEC-B1C.
+    see_also:
+    - COD-C2E
+    - SEC-A1A
+    - SEC-A3A
+    - SEC-H4A
+    severity_range:
+      floor: MEDIUM
+      ceiling: CRITICAL
+      raise_when:
+      - to: CRITICAL
+        condition: the injected query is an authentication or authorization lookup, such as an LDAP bind filter
+          or a permission query, so an attacker can bypass login or read other users' records
+      lower_when:
+      - to: MEDIUM
+        condition: the value is concatenated without escaping but no untrusted source is shown reaching it
+    notes: '0.7.0 gap code from the X0X harvest: reviewers filed this hazard under SEC-X0X (no code fits) 8 times
+      on 6 distinct target repositories, and adversarial verification against the catalog found no existing home.'
   SEC-B1A:
     name: markdown-mention-injection-in-automated-comments
     default_severity: MEDIUM
@@ -439,6 +496,7 @@ entries:
     - SEC-B1A
     - SEC-B1B
     - SEC-B1E
+    - SEC-H2E
     severity_range:
       floor: LOW
       ceiling: HIGH
@@ -521,6 +579,7 @@ entries:
     - SEC-B2B
     - SEC-B2D
     - SEC-C1B
+    - SEC-C2E
     severity_range:
       floor: MEDIUM
       ceiling: CRITICAL
@@ -556,7 +615,11 @@ entries:
     - SEC-B2C
     - SEC-B3A
     - SEC-B3B
+    - SEC-B3D
+    - SEC-B3E
+    - SEC-B3F
     - SEC-B4A
+    - SEC-C3E
     severity_range:
       floor: LOW
       ceiling: HIGH
@@ -645,6 +708,9 @@ entries:
     - ARC-G3B
     - SEC-B2B
     - SEC-B3C
+    - SEC-B3D
+    - SEC-B3F
+    - SEC-C1G
     severity_range:
       floor: MEDIUM
       ceiling: CRITICAL
@@ -667,13 +733,15 @@ entries:
     - CWE-200
     examples:
     - Shared `run_tool()` subprocess helper inherits the full parent environment for every scanner invocation
-    criteria: Qualifies when a subprocess, especially third-party tooling or tooling that handles untrusted
-      input, is launched with the parent's full environment, so secrets in environment variables (API keys,
-      tokens) are readable by code that does not need them (CWE-200). Printing those values is SEC-B2B. An
-      AI agent's tool grant that exceeds its task is AGT-B1D. Container-level privilege is SEC-C1A.
+    criteria: Qualifies when a subprocess, especially third-party tooling or tooling that handles untrusted input,
+      is launched with the parent's full environment, so secrets in environment variables (API keys, tokens) are
+      readable by code that does not need them (CWE-200). Printing those values is SEC-B2B. An AI agent's tool
+      grant that exceeds its task is AGT-B1D. Container-level privilege is SEC-C1A. A secret passed as a command-line
+      argument is SEC-B3F.
     see_also:
     - AGT-B1D
     - SEC-B2B
+    - SEC-B3F
     - SEC-C1A
     - SEC-E3A
     severity_range:
@@ -709,9 +777,117 @@ entries:
       per R2.
     see_also:
     - SEC-B3A
+    - SEC-B3D
     severity_range:
       floor: LOW
       ceiling: LOW
+  SEC-B3D:
+    name: credential-stored-unencrypted-at-rest
+    default_severity: MEDIUM
+    status: active
+    provenance:
+    - corpus
+    recurrence: 20
+    cwe:
+    - CWE-312
+    - CWE-256
+    definition: A live credential the application holds for later use (an OAuth token, a third-party password,
+      an API key, a TOTP seed, a reset or invite token) is persisted in a plaintext database column or data file,
+      so anyone with read access to the store, a backup or a replica can use it.
+    criteria: Qualifies when code or a migration stores a usable credential, or a token that is compared directly,
+      as a plain column or file field, with no field encryption, no hashing of a compare-only value, and no key-management
+      wrapper. Evidence names the field and the credential it holds. A credential committed in the repository
+      is SEC-B3A or SEC-B3C; a secret written to logs is SEC-B2B; passwords hashed with a weak algorithm are SEC-C3B;
+      a secrets file created with a broad file mode is SEC-C1G; personal data that is not a credential is not
+      this code.
+    see_also:
+    - SEC-B2B
+    - SEC-B3A
+    - SEC-B3C
+    - SEC-C1G
+    - SEC-C3B
+    - SEC-C3E
+    severity_range:
+      floor: LOW
+      ceiling: HIGH
+      raise_when:
+      - to: HIGH
+        condition: the stored credential grants write or admin access to a third-party account, or the plaintext
+          store is copied to backups or analytics outside the application's control
+      lower_when:
+      - to: LOW
+        condition: the stored value expires within minutes and is single-use
+    notes: '0.7.0 gap code from the X0X harvest: reviewers filed this hazard under SEC-X0X (no code fits) 25 times
+      on 20 distinct target repositories, and adversarial verification against the catalog found no existing home.'
+  SEC-B3E:
+    name: credential-forwarded-to-unvalidated-destination
+    default_severity: MEDIUM
+    status: active
+    provenance:
+    - corpus
+    recurrence: 10
+    cwe:
+    - CWE-522
+    - CWE-200
+    definition: 'A request carrying a credential (an Authorization header, session cookie, admin token or server-held
+      API key) is sent to a destination not checked against the credential''s intended origin: a redirect followed
+      with the header re-attached, or a caller-supplied base URL paired with a server-held key.'
+    criteria: Qualifies when a credential is attached independently of the destination host, with no same-origin
+      or allow-list check, on a path where the host can come from a redirect or untrusted input. Evidence names
+      the credential, where it is attached, and how the host can change. A credential-free fetch of a user-influenced
+      URL is SEC-D2B, or SEC-D2A with internal reach; a server redirect to an attacker URL is SEC-H2C; OAuth redirect_uri
+      matching is SEC-H3B; credentials in logs are SEC-B2B.
+    see_also:
+    - SEC-B2B
+    - SEC-D2B
+    - SEC-H2C
+    - SEC-H3B
+    severity_range:
+      floor: LOW
+      ceiling: HIGH
+      raise_when:
+      - to: HIGH
+        condition: an unauthenticated user can supply the destination, so the server's own key or another user's
+          token is sent to the attacker
+      lower_when:
+      - to: LOW
+        condition: the destination can change only through operator configuration
+    notes: '0.7.0 gap code from the X0X harvest: reviewers filed this hazard under SEC-X0X (no code fits) 22 times
+      on 10 distinct target repositories, and adversarial verification against the catalog found no existing home.'
+  SEC-B3F:
+    name: secret-exposed-in-process-arguments
+    default_severity: MEDIUM
+    status: active
+    provenance:
+    - corpus
+    recurrence: 6
+    cwe:
+    - CWE-214
+    definition: A password, key or token is passed to a child process or a documented command as a command-line
+      argument (--password, pass:$PW), where process listings, /proc and shell history expose it to other local
+      users.
+    criteria: Qualifies when code, a script or user documentation puts the secret value itself into argv rather
+      than an environment variable, file descriptor, stdin or a mode-restricted file. Evidence names the command
+      and the argument. A subprocess inheriting the full environment is SEC-B3B; a secret printed to logs is SEC-B2B;
+      a secret committed in the repository is SEC-B3A or SEC-B3C; untrusted data injected into argv is SEC-A1A.
+    see_also:
+    - SEC-A1A
+    - SEC-B2B
+    - SEC-B3A
+    - SEC-B3B
+    severity_range:
+      floor: LOW
+      ceiling: HIGH
+      raise_when:
+      - to: HIGH
+        condition: the command runs on a shared multi-user host where other users or tenants can read the process
+          list
+      lower_when:
+      - to: LOW
+        condition: the command runs in a single-user container or CI step whose process list no other principal
+          can read
+    notes: '0.7.0 gap code from the X0X harvest: reviewers filed this hazard under SEC-X0X (no code fits) 6 times
+      on 6 distinct target repositories, and adversarial verification against the catalog found no existing home.'
   SEC-B4A:
     name: pii-in-logs
     default_severity: MEDIUM
@@ -829,6 +1005,8 @@ entries:
     - AGT-B1D
     - SEC-B3B
     - SEC-C1E
+    - SEC-C1G
+    - SEC-C2E
     severity_range:
       floor: MEDIUM
       ceiling: HIGH
@@ -879,6 +1057,7 @@ entries:
     - COD-B1C
     - SEC-C1B
     - SEC-C1F
+    - SEC-C2E
     criteria: Qualifies when an operation, route or function that requires a role or permission can be invoked
       without that check (CWE-862/285), so any authenticated or anonymous caller can run it. A missing per-record
       ownership check on an otherwise authorized operation is SEC-C1F. Sibling scripts that gate inconsistently
@@ -912,6 +1091,7 @@ entries:
     see_also:
     - AGT-B1C
     - ARC-F1C
+    - COD-C2G
     severity_range:
       floor: LOW
       ceiling: HIGH
@@ -939,6 +1119,7 @@ entries:
       SEC-C1A.
     see_also:
     - SEC-C1A
+    - SEC-C2E
     severity_range:
       floor: LOW
       ceiling: MEDIUM
@@ -960,15 +1141,14 @@ entries:
       BursarBuddy BB-0002: a profile endpoint authenticates the session but never
       compares the session id to the requested id, so any user reads another
       user's PII. Proof: proofs/test_bb_0002_profile_idor.py (passing).
-    criteria: >-
-      Qualifies when the caller is authorized for the operation but the code never
-      verifies the caller owns the specific object/record it acts on (OWASP API1
-      BOLA, CWE-639/566) — a per-record ownership comparison is missing. Distinct
-      from SEC-C1C missing-function-level-authorization (CWE-862/285), which is
-      whether the caller may invoke the operation at all; the fixes differ (a
-      per-record ownership check vs a route/function guard). A finding citing both
-      should be split, one to each.
+    criteria: Qualifies when the caller is authorized for the operation but the code never verifies the caller
+      owns the specific object/record it acts on (OWASP API1 BOLA, CWE-639/566) — a per-record ownership comparison
+      is missing. Distinct from SEC-C1C missing-function-level-authorization (CWE-862/285), which is whether the
+      caller may invoke the operation at all; the fixes differ (a per-record ownership check vs a route/function
+      guard). A finding citing both should be split, one to each. A selection missing a scope or join predicate
+      with no exploitable ownership gap is COD-C2G.
     see_also:
+    - COD-C2G
     - DAT-A1D
     - SEC-C1C
     severity_range:
@@ -982,6 +1162,40 @@ entries:
       - to: MEDIUM
         condition: the operation is read-only and object identifiers are unguessable (128-bit random) and
           never shown to other users
+  SEC-C1G:
+    name: sensitive-file-created-with-permissive-mode
+    default_severity: MEDIUM
+    status: active
+    provenance:
+    - corpus
+    recurrence: 17
+    cwe:
+    - CWE-276
+    - CWE-732
+    definition: A file, directory or shared-memory segment holding secrets, or data a privileged process later
+      trusts, is created or rewritten with the default umask or a broad mode (0644, 0666, 0777), so other local
+      users can read or tamper with it.
+    criteria: Qualifies when the creation or rewrite of a key, token, session, credential config or trusted cache
+      uses group- or world-accessible permissions, or drops an existing restrictive mode. Evidence names the call,
+      the mode, and what the file holds. A secret committed in the repository is SEC-B3A or SEC-B3C; credentials
+      stored in plaintext in a database are SEC-B3D; a write through a planted symlink at a predictable shared
+      path is SEC-D1D; container privilege is SEC-C1A.
+    see_also:
+    - SEC-B3A
+    - SEC-B3D
+    - SEC-C1A
+    - SEC-D1D
+    severity_range:
+      floor: LOW
+      ceiling: HIGH
+      raise_when:
+      - to: HIGH
+        condition: the file is world-writable and a privileged process later executes or trusts its content
+      lower_when:
+      - to: LOW
+        condition: the host is single-user, such as a personal workstation or a single-purpose container
+    notes: '0.7.0 gap code from the X0X harvest: reviewers filed this hazard under SEC-X0X (no code fits) 56 times
+      on 17 distinct target repositories, and adversarial verification against the catalog found no existing home.'
   SEC-C2A:
     name: missing-brute-force-protection
     default_severity: MEDIUM
@@ -1002,6 +1216,7 @@ entries:
     see_also:
     - SEC-C2B
     - SEC-C2C
+    - SEC-C2D
     severity_range:
       floor: LOW
       ceiling: HIGH
@@ -1074,6 +1289,78 @@ entries:
       - to: LOW
         condition: the identifiers being classified are already public by design (public usernames or profile
           handles)
+  SEC-C2D:
+    name: single-use-auth-proof-replayable
+    default_severity: MEDIUM
+    status: active
+    provenance:
+    - corpus
+    recurrence: 7
+    cwe:
+    - CWE-294
+    - CWE-640
+    definition: A proof meant to be used once (a TOTP step, signed challenge, SAML assertion, message counter,
+      password-reset, invite or email-change token, backup code) is accepted again after use, or indefinitely,
+      because the server records no consumed nonce and enforces no expiry.
+    criteria: Qualifies when the verification path validates the proof's value or signature but never marks it
+      used, deletes it on success, or checks an expiry, so the same proof succeeds twice. Evidence names the proof,
+      the verification path, and the missing consume or expiry step. Sessions or refresh tokens with no timeout
+      are SEC-H1C; JWT exp or aud not checked is SEC-H3C; a guessable token is SEC-C3A; no throttling of attempts
+      is SEC-C2A.
+    see_also:
+    - SEC-C2A
+    - SEC-C3A
+    - SEC-H1C
+    - SEC-H3C
+    severity_range:
+      floor: LOW
+      ceiling: HIGH
+      raise_when:
+      - to: HIGH
+        condition: the replayable proof is a password-reset, email-change or second-factor proof, so a captured
+          copy takes over the account
+      lower_when:
+      - to: LOW
+        condition: the proof expires within minutes and is bound to the session that requested it
+    notes: '0.7.0 gap code from the X0X harvest: reviewers filed this hazard under SEC-X0X (no code fits) 14 times
+      on 7 distinct target repositories, and adversarial verification against the catalog found no existing home.'
+  SEC-C2E:
+    name: service-exposed-without-auth-in-deployment-config
+    default_severity: MEDIUM
+    status: active
+    provenance:
+    - corpus
+    recurrence: 6
+    cwe:
+    - CWE-306
+    - CWE-1188
+    definition: 'Shipped deployment or infrastructure configuration exposes a data service or management endpoint
+      with no real authentication or network restriction: database trust authentication, a shared default root
+      password, a cache with protected mode off and no bind address, authentication disabled on 0.0.0.0, open
+      SSH or firewall rules.'
+    criteria: Qualifies when a compose file, IaC template, kickstart or quick-start that users deploy as shipped
+      makes a service reachable beyond loopback or a private network with authentication absent or trivially shared.
+      Evidence names the file, the service, and the binding and authentication settings. Excess container capability
+      or mounts are SEC-C1A; running as root alone is SEC-C1E; a missing role check in application code is SEC-C1C;
+      a debug endpoint leaking secrets is SEC-B2A; permissive CORS is SEC-H2B.
+    see_also:
+    - SEC-B2A
+    - SEC-C1A
+    - SEC-C1C
+    - SEC-C1E
+    - SEC-H2B
+    severity_range:
+      floor: LOW
+      ceiling: HIGH
+      raise_when:
+      - to: HIGH
+        condition: the shipped configuration binds the unauthenticated service to a public interface by default
+      lower_when:
+      - to: LOW
+        condition: the configuration is a clearly labelled development-only example that the production documentation
+          replaces
+    notes: '0.7.0 gap code from the X0X harvest: reviewers filed this hazard under SEC-X0X (no code fits) 10 times
+      on 6 distinct target repositories, and adversarial verification against the catalog found no existing home.'
   SEC-C3A:
     name: weak-prng-for-security-token
     default_severity: HIGH
@@ -1091,6 +1378,7 @@ entries:
       A weak hash or cipher algorithm is SEC-C3B. A non-cryptographic checksum used as a hash is SEC-C3C.
       Unseeded randomness in tests is TST-F1D.'
     see_also:
+    - SEC-C2D
     - SEC-C3B
     - TST-F1D
     severity_range:
@@ -1114,8 +1402,10 @@ entries:
       RSA without padding (CWE-327). A hand-rolled or non-cryptographic checksum is SEC-C3C. Weak randomness
       is SEC-C3A. A JWT algorithm chosen by the token is SEC-H3A.'
     see_also:
+    - SEC-B3D
     - SEC-C3A
     - SEC-C3C
+    - SEC-C3D
     - SEC-H3A
     severity_range:
       floor: MEDIUM
@@ -1154,6 +1444,73 @@ entries:
       - to: LOW
         condition: the checksum guards only against accidental corruption of first-party data, and no decision
           an attacker could exploit depends on it
+  SEC-C3D:
+    name: tls-or-host-key-verification-disabled
+    default_severity: MEDIUM
+    status: active
+    provenance:
+    - corpus
+    recurrence: 18
+    cwe:
+    - CWE-295
+    - CWE-297
+    definition: 'An outbound TLS or SSH connection skips peer authentication: certificate chain or hostname verification
+      is off (verify=False, InsecureSkipVerify, a trust-all TrustManager) or SSH host-key checking is disabled,
+      so an on-path attacker can impersonate the server.'
+    criteria: Qualifies when shipped code or configuration disables or never configures certificate, hostname
+      or host-key verification, by default or unconditionally, for a connection that carries credentials or trusted
+      data. Evidence names the connection and the setting. No TLS at all, or a cleartext fallback, is SEC-C3E;
+      a binary downloaded with no checksum or signature is SEC-E3B; a broken cipher or algorithm is SEC-C3B.
+    see_also:
+    - SEC-C3B
+    - SEC-C3E
+    - SEC-E3B
+    severity_range:
+      floor: LOW
+      ceiling: HIGH
+      raise_when:
+      - to: HIGH
+        condition: the connection carries credentials or fetches code or configuration that is then executed
+      lower_when:
+      - to: LOW
+        condition: verification is disabled only behind an explicit opt-in flag that is off by default, or only
+          for a local test fixture
+    notes: '0.7.0 gap code from the X0X harvest: reviewers filed this hazard under SEC-X0X (no code fits) 58 times
+      on 18 distinct target repositories, and adversarial verification against the catalog found no existing home.'
+  SEC-C3E:
+    name: credential-sent-over-cleartext-transport
+    default_severity: MEDIUM
+    status: active
+    provenance:
+    - corpus
+    recurrence: 17
+    cwe:
+    - CWE-319
+    - CWE-523
+    definition: 'A credential or bearer token is sent over a transport that allows cleartext: an http:// endpoint
+      accepted or defaulted, opportunistic STARTTLS, a prefer-TLS database mode, or an unencrypted cache, mail
+      or RPC link, so a network observer can capture it.'
+    criteria: Qualifies when code or shipped configuration sends authentication material on a connection that
+      is unencrypted by default or silently falls back to cleartext, with no TLS requirement and no loopback-only
+      restriction. Evidence names the connection, the setting, and the credential. TLS present without peer verification
+      is SEC-C3D; credentials in logs are SEC-B2B; plaintext credentials at rest are SEC-B3D; an executable fetched
+      over HTTP is SEC-E3B or SEC-E3C.
+    see_also:
+    - SEC-B2B
+    - SEC-B3D
+    - SEC-C3D
+    - SEC-E3B
+    severity_range:
+      floor: LOW
+      ceiling: HIGH
+      raise_when:
+      - to: HIGH
+        condition: the cleartext default applies to connections that cross the internet or another untrusted network
+      lower_when:
+      - to: LOW
+        condition: the same configuration restricts the connection to a private network segment
+    notes: '0.7.0 gap code from the X0X harvest: reviewers filed this hazard under SEC-X0X (no code fits) 32 times
+      on 17 distinct target repositories, and adversarial verification against the catalog found no existing home.'
   SEC-C4B:
     name: missing-audit-logging-for-sensitive-action
     default_severity: LOW
@@ -1229,8 +1586,10 @@ entries:
       the tree is SEC-D1C. Resolving against the wrong base with no attacker is COD-E2B. A path from an operator-set
       environment variable falls under the operator-controlled-input modifier.
     see_also:
+    - COD-C2F
     - COD-E2B
     - SEC-D1C
+    - SEC-D1D
     severity_range:
       floor: MEDIUM
       ceiling: CRITICAL
@@ -1291,11 +1650,13 @@ entries:
     - Unguarded `shutil.copytree(target, tmp, dirs_exist_ok=True)` dereferences attacker-controlled symlinks
     - Unvalidated Directory Copy Operation Before Analysis
     criteria: Qualifies when code that copies, archives, reads or deletes an untrusted directory tree follows
-      symlinks (copytree with default symlink handling, tar extraction, recursive reads), so a planted link
-      can read or write outside the tree (CWE-59/61). A path string that escapes via ../ is SEC-D1A.
+      symlinks (copytree with default symlink handling, tar extraction, recursive reads), so a planted link can
+      read or write outside the tree (CWE-59/61). A path string that escapes via ../ is SEC-D1A. A write to a
+      predictable path in a shared directory, with no tree being copied, is SEC-D1D.
     see_also:
     - COD-F1B
     - SEC-D1A
+    - SEC-D1D
     severity_range:
       floor: MEDIUM
       ceiling: HIGH
@@ -1303,6 +1664,42 @@ entries:
       - to: MEDIUM
         condition: following the link only reads, and the copied content is never published, uploaded or returned
           to the attacker
+  SEC-D1D:
+    name: insecure-write-to-predictable-shared-path
+    default_severity: MEDIUM
+    status: active
+    provenance:
+    - corpus
+    recurrence: 9
+    cwe:
+    - CWE-377
+    - CWE-59
+    definition: A file at a predictable name in a shared or attacker-writable directory (/tmp/name, a PID-based
+      name) is created or truncated without exclusive creation or no-follow, so a pre-planted symlink or file
+      redirects the write or substitutes the content.
+    criteria: Qualifies when a write uses a guessable path in a directory other users can write, with no O_EXCL
+      or O_NOFOLLOW, mkstemp-style name or private directory, in code that runs with more privilege than a potential
+      planter or reads the content back as trusted. Evidence names the path and the creating call. Copying or
+      extracting an untrusted tree that follows symlinks is SEC-D1C; a ../ escape is SEC-D1A; a test colliding
+      on a fixed /tmp path is TST-D2B; a generic check-then-act race is COD-F1B; a file created with a broad mode
+      is SEC-C1G.
+    see_also:
+    - COD-F1B
+    - SEC-C1G
+    - SEC-D1A
+    - SEC-D1C
+    - TST-D2B
+    severity_range:
+      floor: LOW
+      ceiling: HIGH
+      raise_when:
+      - to: HIGH
+        condition: the writer runs as root or a service account and any local user can plant the path
+      lower_when:
+      - to: LOW
+        condition: the host is single-user, or the directory is not writable by other principals in the deployment
+    notes: '0.7.0 gap code from the X0X harvest: reviewers filed this hazard under SEC-X0X (no code fits) 15 times
+      on 9 distinct target repositories, and adversarial verification against the catalog found no existing home.'
   SEC-D2A:
     name: server-side-request-forgery-to-internal-service
     default_severity: HIGH
@@ -1323,6 +1720,7 @@ entries:
     - SEC-A4A
     - SEC-D2B
     - SEC-H2C
+    - SEC-H4C
     severity_range:
       floor: HIGH
       ceiling: CRITICAL
@@ -1341,13 +1739,12 @@ entries:
     - CWE-918
     examples:
     - User-controlled URL dispatch pattern without allow-listing (latent SSRF precursor)
-    criteria: >-
-      Qualifies (LOW) when a URL/feed/webhook target is user-influenced and
-      fetched without scheme/host allow-listing, with NO demonstrated internal
-      reachability — a latent SSRF precursor. Once a fetch is shown to reach
-      loopback/link-local/metadata/RFC1918 or bypass an allow-list, it elevates to
-      SEC-D2A (HIGH) per R2.
+    criteria: Qualifies (LOW) when a URL/feed/webhook target is user-influenced and fetched without scheme/host
+      allow-listing, with NO demonstrated internal reachability — a latent SSRF precursor. Once a fetch is shown
+      to reach loopback/link-local/metadata/RFC1918 or bypass an allow-list, it elevates to SEC-D2A (HIGH) per
+      R2. A credential attached to a request whose destination is not validated is SEC-B3E.
     see_also:
+    - SEC-B3E
     - SEC-D2A
     severity_range:
       floor: LOW
@@ -1580,10 +1977,13 @@ entries:
     - Static-analysis tool binaries fetched from GitHub Releases / Maven Central without checksum or signature verification
     - Docker scanner-tool image installs unpinned packages and unverified remote binaries with no integrity checks
     criteria: Qualifies when a binary, archive, plugin or signing key is downloaded and installed or run with
-      no checksum or signature verification (CWE-494/345). Piping a remote script straight into a shell is
-      SEC-E3C. Missing lockfile hashes for package-manager installs is SEC-E1C.
+      no checksum or signature verification (CWE-494/345). Piping a remote script straight into a shell is SEC-E3C.
+      Missing lockfile hashes for package-manager installs is SEC-E1C. Disabled TLS verification on a connection
+      that does not download code is SEC-C3D.
     see_also:
     - SEC-C3C
+    - SEC-C3D
+    - SEC-C3E
     - SEC-E1C
     - SEC-E3C
     severity_range:
@@ -1639,16 +2039,17 @@ entries:
     - Unguarded JSON Parsing in NpmAuditAdapter Causes Crash
     - Unhandled panics on attacker-influenced input crash the process (denial of service)
     - '`RoslynSecGuardAdapter.is_applicable()` raises an unhandled exception on a missing/inaccessible target directory'
-    criteria: 'Qualifies when attacker-influenced input can raise an unhandled exception or panic that ends
-      the process or request worker, a denial of service (CWE-248/755). The input must come from an untrusted
-      party: a network payload, an uploaded file, or content of a scanned target. Tool output counts only
-      when the malformed part is shown to come from that target''s content. A crash on internal data or on
-      a trusted tool''s malformed output is COD-B2A. A component that silently skips malformed input is ARC-F2D.
-      The missing test for malformed input is TST-A2D.'
+    criteria: 'Qualifies when attacker-influenced input can raise an unhandled exception or panic that ends the
+      process or request worker, a denial of service (CWE-248/755). The input must come from an untrusted party:
+      a network payload, an uploaded file, or content of a scanned target. Tool output counts only when the malformed
+      part is shown to come from that target''s content. A crash on internal data or on a trusted tool''s malformed
+      output is COD-B2A. A component that silently skips malformed input is ARC-F2D. The missing test for malformed
+      input is TST-A2D. A zero divisor from internal data is COD-G2E.'
     see_also:
     - ARC-F2D
     - COD-A2C
     - COD-B2A
+    - COD-G2E
     - TST-A2D
     severity_range:
       floor: LOW
@@ -1922,6 +2323,7 @@ entries:
     see_also:
     - SEC-H1B
     - SEC-H1C
+    - SEC-H3D
     severity_range:
       floor: MEDIUM
       ceiling: HIGH
@@ -1960,10 +2362,11 @@ entries:
     - asvs-align
     cwe:
     - CWE-613
-    criteria: Qualifies when server-side sessions or refresh tokens have no idle or absolute timeout, or are
-      not invalidated on logout or password change (CWE-613). JWT exp/aud not being validated is SEC-H3C.
-      Fixation is SEC-H1A.
+    criteria: Qualifies when server-side sessions or refresh tokens have no idle or absolute timeout, or are not
+      invalidated on logout or password change (CWE-613). JWT exp/aud not being validated is SEC-H3C. Fixation
+      is SEC-H1A. A single-use proof accepted again after use is SEC-C2D.
     see_also:
+    - SEC-C2D
     - SEC-H1A
     - SEC-H3C
     severity_range:
@@ -1988,6 +2391,7 @@ entries:
     see_also:
     - SEC-H1B
     - SEC-H2B
+    - SEC-H2E
     - SEC-H3B
     severity_range:
       floor: MEDIUM
@@ -2006,9 +2410,12 @@ entries:
     - CWE-942
     criteria: Qualifies when a CORS policy reflects arbitrary origins, allows null, or uses wildcard or regex
       origins together with credentials, so a hostile site can read authenticated responses (CWE-942). Missing
-      CSRF protection is SEC-H2A.
+      CSRF protection is SEC-H2A. A postMessage handler with no exact origin check is SEC-H2E.
     see_also:
+    - SEC-C2E
     - SEC-H2A
+    - SEC-H2E
+    - SEC-H4C
     severity_range:
       floor: LOW
       ceiling: HIGH
@@ -2033,8 +2440,10 @@ entries:
       SEC-B1B. A redirect used to launder an SSRF fetch is cited at SEC-D2A.'
     see_also:
     - SEC-B1B
+    - SEC-B3E
     - SEC-D2A
     - SEC-H3B
+    - SEC-H4C
     severity_range:
       floor: MEDIUM
       ceiling: HIGH
@@ -2054,6 +2463,7 @@ entries:
       frame-ancestors directive (CWE-1021). A missing CSP in a static generated report is SEC-B1E.
     see_also:
     - SEC-B1E
+    - SEC-H2E
     severity_range:
       floor: LOW
       ceiling: MEDIUM
@@ -2061,6 +2471,40 @@ entries:
       - to: MEDIUM
         condition: the frameable page performs a sensitive one-click action (payment, permission grant, account
           deletion)
+  SEC-H2E:
+    name: postmessage-origin-not-validated
+    default_severity: MEDIUM
+    status: active
+    provenance:
+    - corpus
+    recurrence: 5
+    cwe:
+    - CWE-346
+    - CWE-940
+    definition: 'A window message handler acts on received data without an exact check of event.origin (and the
+      source window) against the expected origin: no check, a prefix or substring comparison, or a reversed comparison,
+      so any framing or opener page can drive it.'
+    criteria: Qualifies when a message listener changes state, loads data or writes to the DOM from event.data
+      and the origin test is missing or not an exact match. Evidence names the listener, the action, and the origin
+      test. Permissive CORS is SEC-H2B; a missing CSRF token is SEC-H2A; missing frame protection is SEC-H2D;
+      DOM injection without the origin gap is SEC-B1C; a prefix comparison outside a message handler is COD-C2F.
+    see_also:
+    - COD-C2F
+    - SEC-B1C
+    - SEC-H2A
+    - SEC-H2B
+    - SEC-H2D
+    severity_range:
+      floor: LOW
+      ceiling: HIGH
+      raise_when:
+      - to: HIGH
+        condition: the handler passes message data to a DOM sink, a navigation, or a token-bearing request
+      lower_when:
+      - to: LOW
+        condition: the handler only adjusts presentation, such as a frame height or a theme
+    notes: '0.7.0 gap code from the X0X harvest: reviewers filed this hazard under SEC-X0X (no code fits) 6 times
+      on 5 distinct target repositories, and adversarial verification against the catalog found no existing home.'
   SEC-H3A:
     name: jwt-algorithm-confusion
     default_severity: HIGH
@@ -2090,13 +2534,17 @@ entries:
     - prior-art
     cwe:
     - CWE-601
-    criteria: Qualifies when an OAuth/OIDC authorization server or client matches redirect_uri by prefix,
-      substring or wildcard, or skips matching against the registration, so authorization codes or tokens
-      can be delivered to an attacker's host (CWE-601). A general application open redirect is SEC-H2C. A
-      missing OAuth state parameter is SEC-H2A.
+    criteria: Qualifies when an OAuth/OIDC authorization server or client matches redirect_uri by prefix, substring
+      or wildcard, or skips matching against the registration, so authorization codes or tokens can be delivered
+      to an attacker's host (CWE-601). A general application open redirect is SEC-H2C. A missing OAuth state parameter
+      is SEC-H2A. An external identity mapped to a local account by a non-unique key is SEC-H3D.
     see_also:
+    - COD-C2F
+    - SEC-B3E
     - SEC-H2A
     - SEC-H2C
+    - SEC-H3D
+    - SEC-H4C
     severity_range:
       floor: MEDIUM
       ceiling: HIGH
@@ -2116,8 +2564,10 @@ entries:
       or tokens minted for another service, are accepted (CWE-613). Accepting an algorithm chosen by the header
       is SEC-H3A. Server-side session expiry is SEC-H1C.
     see_also:
+    - SEC-C2D
     - SEC-H1C
     - SEC-H3A
+    - SEC-H3D
     severity_range:
       floor: MEDIUM
       ceiling: HIGH
@@ -2125,6 +2575,41 @@ entries:
       - to: HIGH
         condition: the audience is unchecked and the same issuer and key sign tokens for other services or
           tenants, so cross-service replay is possible
+  SEC-H3D:
+    name: external-identity-bound-by-insufficient-key
+    default_severity: HIGH
+    status: active
+    provenance:
+    - corpus
+    recurrence: 7
+    cwe:
+    - CWE-287
+    definition: Federated or directory login (LDAP, SAML, OAuth or OIDC, social sign-in) maps an external identity
+      to a local account by a key that is not unique across sources (a bare username or email, a provider user
+      id with no provider or issuer), or skips the account's authentication-source check, so one identity can
+      sign in as another account.
+    criteria: Qualifies when the account lookup after external authentication uses a key that another identity
+      source can also produce, or does not check that the local account is bound to that source. Evidence names
+      the lookup key, the missing source or issuer constraint, and the account it can select. A redirect-URI validation
+      gap is SEC-H3B; missing JWT audience or expiry checks are SEC-H3C; session fixation is SEC-H1A; a key collision
+      outside authentication is COD-E4C.
+    see_also:
+    - COD-E4C
+    - SEC-H1A
+    - SEC-H3B
+    - SEC-H3C
+    severity_range:
+      floor: MEDIUM
+      ceiling: CRITICAL
+      raise_when:
+      - to: CRITICAL
+        condition: any user can register the colliding identity at a public provider, so an administrator account
+          can be taken over
+      lower_when:
+      - to: MEDIUM
+        condition: only operator-administered directories are configured as sources, so a collision needs an insider
+    notes: '0.7.0 gap code from the X0X harvest: reviewers filed this hazard under SEC-X0X (no code fits) 8 times
+      on 7 distinct target repositories, and adversarial verification against the catalog found no existing home.'
   SEC-H4A:
     name: redos-catastrophic-backtracking
     default_severity: MEDIUM
@@ -2138,6 +2623,8 @@ entries:
       is COD-C2C. Unbounded input size alone is SEC-H4B.
     see_also:
     - COD-C2C
+    - COD-C2E
+    - SEC-A5A
     - SEC-H4B
     severity_range:
       floor: LOW
@@ -2174,3 +2661,36 @@ entries:
       - to: HIGH
         condition: the payload is decompressed with no size or ratio limit on an unauthenticated endpoint
           (a decompression bomb is possible)
+  SEC-H4C:
+    name: untrusted-host-header-used-for-absolute-urls
+    default_severity: MEDIUM
+    status: active
+    provenance:
+    - corpus
+    recurrence: 5
+    cwe:
+    - CWE-644
+    - CWE-640
+    definition: The application accepts the Host or X-Forwarded-* headers from any client (all proxies trusted,
+      a wildcard allowed-hosts setting) and uses them to build absolute URLs or same-site checks, so password-reset,
+      invite or confirmation links can point to an attacker's host.
+    criteria: Qualifies when forwarded or Host headers are honoured with no trusted-proxy list or host allow-list,
+      and the resulting host reaches link generation or a same-origin check. Evidence names the header handling
+      and the URL or check it feeds. A redirect to a URL taken from a parameter is SEC-H2C; OAuth redirect_uri
+      matching is SEC-H3B; permissive CORS is SEC-H2B; SSRF through a host value is SEC-D2A or SEC-D2B.
+    see_also:
+    - SEC-D2A
+    - SEC-H2B
+    - SEC-H2C
+    - SEC-H3B
+    severity_range:
+      floor: LOW
+      ceiling: HIGH
+      raise_when:
+      - to: HIGH
+        condition: the poisoned host reaches a password-reset or account-confirmation link sent by email
+      lower_when:
+      - to: LOW
+        condition: the host only appears in links returned to the same client that sent the header
+    notes: '0.7.0 gap code from the X0X harvest: reviewers filed this hazard under SEC-X0X (no code fits) 6 times
+      on 5 distinct target repositories, and adversarial verification against the catalog found no existing home.'

@@ -146,6 +146,8 @@ entries:
       race window. A type that cannot represent the value set at all is DAT-A1A; a missing foreign key specifically
       is DAT-A1C; a unique constraint that fails to exclude soft-deleted rows is DAT-E1C.
     see_also:
+    - COD-C4C
+    - COD-E4C
     - COD-F1B
     - DAT-A1A
     - DAT-A1C
@@ -210,6 +212,7 @@ entries:
       like ''unknown'') is noted for future coverage.'
     see_also:
     - COD-B2A
+    - COD-C5A
     - DAT-A1B
     - SEC-C1F
     severity_range:
@@ -340,6 +343,7 @@ entries:
       re-destroys) or a data rewrite double-applies, it qualifies at full
       severity.
     see_also:
+    - COD-E4A
     - DAT-B1A
     - DAT-B1C
     - DAT-B1F
@@ -482,6 +486,8 @@ entries:
       no page size or cap is OPS-D1B; in-memory growth of a collection not fed by a query is QAL-G2A; fetching
       too many columns rather than rows is DAT-C1D.'
     see_also:
+    - COD-C2G
+    - COD-E2E
     - DAT-C1A
     - DAT-C1D
     - OPS-D1B
@@ -567,6 +573,8 @@ entries:
       transactional fix available).
     see_also:
     - ARC-F1D
+    - COD-A1E
+    - COD-B2G
     - COD-F1A
     - DAT-D1A
     - DAT-E1B
@@ -785,6 +793,7 @@ entries:
       discards then overwrites recoverable data also qualifies.
     see_also:
     - ARC-E2A
+    - COD-C5C
     - DAT-B1A
     - DAT-F1B
     severity_range:
@@ -814,6 +823,7 @@ entries:
       / races). The presence of a correct atomic-write helper elsewhere in the
       same codebase that this path bypasses is corroborating evidence.
     see_also:
+    - COD-B2G
     - COD-F1A
     - DAT-F1A
     - DAT-F1C

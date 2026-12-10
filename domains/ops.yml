@@ -94,6 +94,8 @@ entries:
     - AGT-E1A
     - COD-F2A
     - COD-F2B
+    - COD-F2D
+    - COD-F3F
     - DAT-D1D
     - OPS-A1B
     - SEC-F2A
@@ -123,6 +125,7 @@ entries:
     - tight-retry-loop-amplifies-dependency-failure
     see_also:
     - ARC-F1D
+    - COD-E1C
     - OPS-A1A
     severity_range:
       floor: LOW
@@ -227,6 +230,7 @@ entries:
     - container-boot-runs-unconditional-migration
     - startup-mutates-state-without-guard
     see_also:
+    - COD-C5C
     - COD-F1B
     - DAT-B1D
     severity_range:
@@ -263,6 +267,8 @@ entries:
     - AGT-E1A
     - AGT-E1B
     - COD-A1A
+    - COD-A1C
+    - COD-E1C
     - OPS-D1B
     - QAL-G2A
     - SEC-F2A
@@ -282,16 +288,17 @@ entries:
     - corpus
     recurrence: 14
     criteria: 'If kept rather than merged: Qualifies when a list or query API endpoint exposes no pagination,
-      limit or cap in its contract (no page/cursor/limit parameters and no server-side maximum), so response
-      size and client memory scale with the data. Evidence names the endpoint and the collection behind it.
-      Exclusions: the database query with no LIMIT is DAT-C1C (fix in the query); loading the collection whole
-      into memory is QAL-G2A; rendering it in one pass is COD-F2C; general unbounded connection/thread/CPU
-      growth is OPS-D1A.'
+      limit or cap in its contract (no page/cursor/limit parameters and no server-side maximum), so response size
+      and client memory scale with the data. Evidence names the endpoint and the collection behind it. Exclusions:
+      the database query with no LIMIT is DAT-C1C (fix in the query); loading the collection whole into memory
+      is QAL-G2A; rendering it in one pass is COD-F2C; general unbounded connection/thread/CPU growth is OPS-D1A.
+      A page window that exists but is applied before the filter or sort is COD-E2E.'
     examples:
     - missing-query-result-limit
     - unpaginated-list-endpoint
     see_also:
     - COD-B2E
+    - COD-E2E
     - COD-F2C
     - DAT-C1C
     - OPS-D1A

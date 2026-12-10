@@ -129,20 +129,21 @@ areas:
         are TST-G3D; a single test''s unreachable input is TST-C3A.'
   F:
     name: flakiness-determinism
-    guide: 'Flakiness and determinism: whether a green result means the tests ran and passed. F1 covers skips,
-      environment gates and nondeterministic inputs (randomness, clock, network); F2 covers pass signals that
-      cannot tell ''passed'' from ''nothing ran'', or that depend on test order. A subprocess test that can
-      hang with no timeout is currently homed at TST-G3B.'
+    guide: 'Flakiness and determinism: whether a green result means the tests ran and passed. F1 covers skips
+      (environment-gated or unconditional), environment gates and nondeterministic inputs (randomness, clock,
+      network); F2 covers pass signals that cannot tell ''passed'' from ''nothing ran'', or that depend on test
+      order. A subprocess test that can hang with no timeout is currently homed at TST-G3B.'
     categories:
       '1': skip-and-environment-gated-execution
       '2': ambiguous-pass-signals
     category_guides:
-      '1': 'Skip and environment-gated execution plus nondeterministic inputs: chained skip guards that make
-        a test near-permanently skipped (TST-F1A), a single environment/tool gate (TST-F1B), an unexpected
-        outcome converted to a skip (TST-F1C), unseeded randomness (TST-F1D), wall-clock dependence (TST-F1E),
-        and live calls to external services (TST-F1F). TST-F1A vs TST-F1B is a chain vs a single gate. A vacuous
-        body that passes on every branch is TST-B2B, and a fixture-presence check that silently skips is TST-A4C.
-        A subprocess test that can hang with no timeout is TST-G3B.'
+      '1': 'Skip and environment-gated execution plus nondeterministic inputs: chained skip guards that make a
+        test near-permanently skipped (TST-F1A), a single environment/tool gate (TST-F1B), an unexpected outcome
+        converted to a skip (TST-F1C), unseeded randomness (TST-F1D), wall-clock dependence (TST-F1E), live calls
+        to external services (TST-F1F), and a test disabled or allowed to fail on every run by a static marker
+        (TST-F1G). TST-F1A vs TST-F1B is a chain vs a single gate. A vacuous body that passes on every branch
+        is TST-B2B, and a fixture-presence check that silently skips is TST-A4C. A subprocess test that can hang
+        with no timeout is TST-G3B.'
       '2': 'Ambiguous pass signals: a test-selection filter never checked to match anything (TST-F2A), an
         exit code that reads ''no tests ran'' as success (TST-F2B), and outcomes that depend on test execution
         order (TST-F2C). TST-F2A and TST-F2B often co-occur; cite F2A when the cause is the selector, F2B
@@ -670,6 +671,7 @@ entries:
       is). Distinct from asserting the WRONG property (TST-B1A) and from
       making NO positive assertion at all (TST-B1E).
     see_also:
+    - COD-C5B
     - TST-B1A
     - TST-B1B
     - TST-B1D
@@ -772,6 +774,7 @@ entries:
       a test asserts something real but insufficient, use the specific
       TST-B1x codes; TST-G3F is the residual.
     see_also:
+    - COD-H2B
     - TST-B1A
     - TST-B2B
     - TST-B2D
@@ -804,6 +807,7 @@ entries:
     see_also:
     - TST-B2A
     - TST-F1B
+    - TST-F1G
     severity_range:
       floor: MEDIUM
       ceiling: MEDIUM
@@ -822,6 +826,7 @@ entries:
       iterations go unchecked. A mapping whose arms are simply not enumerated is TST-A2E.
     see_also:
     - COD-E1B
+    - COD-E1D
     - TST-A2E
     severity_range:
       floor: LOW
@@ -839,11 +844,13 @@ entries:
     recurrence: 1
     examples:
     - Test with inverted logic and meaningless assertion
-    criteria: Qualifies when an assertion's logic is inverted or negated so it passes in the failure case
-      it was written to catch (assertNotIn where assertIn was meant, a double negation, a comparison flipped).
-      Evidence shows the input under which the assertion passes although the behaviour is wrong. An assertion
-      that can never fail at all is TST-B2A; a helper whose name inverts its semantics is TST-C3C.
+    criteria: Qualifies when an assertion's logic is inverted or negated so it passes in the failure case it was
+      written to catch (assertNotIn where assertIn was meant, a double negation, a comparison flipped). Evidence
+      shows the input under which the assertion passes although the behaviour is wrong. An assertion that can
+      never fail at all is TST-B2A; a helper whose name inverts its semantics is TST-C3C. The product-code form
+      is COD-H2A.
     see_also:
+    - COD-H2A
     - TST-B2A
     - TST-C3C
     severity_range:
@@ -932,6 +939,7 @@ entries:
     - COD-E2A
     - QAL-F2B
     - TST-C1B
+    - TST-F1G
     severity_range:
       floor: MEDIUM
       ceiling: MEDIUM
@@ -1077,6 +1085,7 @@ entries:
     examples:
     - Helper function _depth_gte is named for the opposite comparison it actually implements
     see_also:
+    - COD-H2A
     - TST-B2D
     - TST-C3B
     criteria: Qualifies when a test helper's name states the opposite comparison or polarity of what it implements
@@ -1219,10 +1228,11 @@ entries:
     examples:
     - test_synthesize.py calls unittest.mock.patch without importing unittest.mock
     criteria: Qualifies when a test file uses a symbol or submodule it never imports (unittest.mock via `import
-      unittest`), working only because another import happened to load it, so test success depends on import
-      order. Evidence names the symbol and the accidental provider. Imports placed inside test bodies are
-      TST-C5C; the same import inconsistency across production modules is QAL-F1B.
+      unittest`), working only because another import happened to load it, so test success depends on import order.
+      Evidence names the symbol and the accidental provider. Imports placed inside test bodies are TST-C5C; the
+      same import inconsistency across production modules is QAL-F1B. The product-code form is COD-D3D.
     see_also:
+    - COD-D3D
     - QAL-F1B
     - TST-C5C
     severity_range:
@@ -1318,6 +1328,7 @@ entries:
       the restore path. Environment-variable mutation is TST-D1C; asserting internal calls on the patched
       object is TST-C4C; the resulting order-dependence is TST-F2C.
     see_also:
+    - COD-A1E
     - TST-C4C
     - TST-D1C
     - TST-F2C
@@ -1341,6 +1352,7 @@ entries:
       (not D1B) when the leaking helper is shared production code called by tests.
     see_also:
     - COD-A1A
+    - COD-A1C
     severity_range:
       floor: MEDIUM
       ceiling: MEDIUM
@@ -1359,6 +1371,7 @@ entries:
       Evidence names the variable and the missing restore. Other module/global state patched by hand is TST-D1A;
       production inheriting the whole environment into a subprocess is SEC-B3B.
     see_also:
+    - COD-D4B
     - TST-D1A
     - TST-F2C
     severity_range:
@@ -1406,6 +1419,7 @@ entries:
       Evidence names the path. A machine-specific path in committed fixture data is TST-E2C; an unsafe symlink-following
       copy into such a path is SEC-D1C; durable state kept in scratch is ARC-E2A.
     see_also:
+    - SEC-D1D
     - TST-E2C
     severity_range:
       floor: LOW
@@ -1590,6 +1604,7 @@ entries:
     - ARC-C1C
     - TST-A3A
     - TST-F1B
+    - TST-F1G
     severity_range:
       floor: LOW
       ceiling: HIGH
@@ -1611,17 +1626,18 @@ entries:
     - Docker availability tests depend on runtime environment
     - Conditional test execution based on external tool availability
     - Schema validation tests skipped when jsonschema not installed
-    criteria: Qualifies when a test runs only if a single environmental condition holds (a tool installed,
-      Docker available, an optional library importable) and otherwise skips, so whether it executes depends
-      on the machine. Evidence names the gate and whether CI satisfies it. Two or more chained gates that
-      make the test near-permanently skipped is TST-F1A; a test that runs on every branch but asserts nothing
-      is TST-B2B; an unexpected tool result turned into a skip is TST-F1C.
+    criteria: Qualifies when a test runs only if a single environmental condition holds (a tool installed, Docker
+      available, an optional library importable) and otherwise skips, so whether it executes depends on the machine.
+      Evidence names the gate and whether CI satisfies it. Two or more chained gates that make the test near-permanently
+      skipped is TST-F1A; a test that runs on every branch but asserts nothing is TST-B2B; an unexpected tool
+      result turned into a skip is TST-F1C. A test disabled on every run by a static marker is TST-F1G.
     see_also:
     - ARC-B3A
     - ARC-C1C
     - TST-B2B
     - TST-F1A
     - TST-F1F
+    - TST-F1G
     severity_range:
       floor: INFO
       ceiling: MEDIUM
@@ -1649,6 +1665,7 @@ entries:
     see_also:
     - ARC-C2A
     - TST-A4C
+    - TST-F1G
     severity_range:
       floor: LOW
       ceiling: MEDIUM
@@ -1721,6 +1738,35 @@ entries:
       lower_when:
       - to: INFO
         condition: The test is behind an explicit opt-in marker excluded from the default and CI runs.
+  TST-F1G:
+    name: test-unconditionally-disabled
+    default_severity: LOW
+    status: active
+    provenance:
+    - corpus
+    recurrence: 5
+    definition: 'A test or test class is switched off on every run by a static marker (@Ignore, @Disabled, #[ignore],
+      a hidden tag, an import-time skip) or allowed to fail (a may-fail tag, a non-strict xfail), so its behaviour
+      has no running verification while the suite reports green.'
+    criteria: Qualifies when the disable or allowed-failure marker applies regardless of environment and nothing
+      schedules the test elsewhere. Evidence names the test, the marker, and the behaviour left unverified. A
+      skip on one environmental condition is TST-F1B, and on chained conditions TST-F1A; an unexpected outcome
+      turned into a skip is TST-F1C; a test never collected is TST-C1A or TST-C1B; a test that runs but asserts
+      nothing on every branch is TST-B2B.
+    see_also:
+    - TST-B2B
+    - TST-C1A
+    - TST-F1A
+    - TST-F1B
+    - TST-F1C
+    severity_range:
+      floor: LOW
+      ceiling: MEDIUM
+      raise_when:
+      - to: MEDIUM
+        condition: the disabled test is the only test of a security or data-integrity behaviour
+    notes: '0.7.0 gap code from the X0X harvest: reviewers filed this hazard under TST-X0X (no code fits) 8 times
+      on 5 distinct target repositories, and adversarial verification against the catalog found no existing home.'
   TST-F2A:
     name: unverified-test-selection-filter
     default_severity: HIGH

@@ -513,12 +513,14 @@ entries:
     cwe:
     - CWE-834
     criteria: Qualifies when an agent's plan-act-observe, retry or self-correction loop has no iteration cap,
-      wall-clock deadline, or termination condition independent of the model's own judgment, so a model that
-      never declares itself done runs indefinitely. Evidence names the loop and the missing bound. A loop
-      that terminates but has no cap on total tool calls, tokens or spend is AGT-E1B; unbounded memory, connections
-      or CPU use in ordinary code is OPS-D1A; retries with no backoff or jitter are OPS-A1B.
+      wall-clock deadline, or termination condition independent of the model's own judgment, so a model that never
+      declares itself done runs indefinitely. Evidence names the loop and the missing bound. A loop that terminates
+      but has no cap on total tool calls, tokens or spend is AGT-E1B; unbounded memory, connections or CPU use
+      in ordinary code is OPS-D1A; retries with no backoff or jitter are OPS-A1B. A non-agent loop or recursion
+      with no guaranteed progress or exit is COD-E1C.
     see_also:
     - AGT-E1B
+    - COD-E1C
     - OPS-A1A
     - OPS-D1A
     severity_range:
