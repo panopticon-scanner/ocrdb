@@ -22,6 +22,7 @@ Entry-point releases are marked ◆.
 | 0.4.0 ◆ | MOC, CMP admitted (provisional → draft after clearing round 1) |
 | 0.5.0 | round-2 calibration → **MOC absorbed → ARC, CMP absorbed → SEC** (no distinct home) — the one off-cadence roster change; +3 codes (ARC-C1F, SEC-B4D, SEC-C4C), 392 → 395 |
 | 0.6.0 ◆ | FRN, LGL admitted. FRN cleared round 1 (provisional → draft), then failed round 2 on rate → **FRN absorbed → COD**; +3 codes (COD-B2F, COD-F2C, COD-F3E), 395 → 398. LGL holds at provisional (R2: one area, LGL-B). MOC/CMP not re-proposed |
+| 0.7.0 | strengthened the approved domains: fit audit (guides at every level, `severity_range` and criteria on every entry); +59 X0X gap codes and new area COD-H, 398 → 457; greppable guide file. No roster change |
 | 0.8.0 ◆ | final pre-1.0 entry point |
 | 1.0 | ratification: roster + codes freeze; the stability contract activates |
 

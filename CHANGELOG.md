@@ -2,7 +2,7 @@
 
 All notable changes to the OCRDb taxonomy. Codes are held stable per release but may change before 1.0 (pre-1.0); see SCHEMA.md stability contract.
 
-## [Unreleased] — 0.7.0 (in progress)
+## [0.7.0] - 2026-12-10
 
 Schema and content from the one-time 0.7.0 fit audit: one audit seat and one adversarial verify seat per domain over v0.6.0. The raw outputs are in the private ocrdb-docs repo (`audits/0.7.0-fit-audit/`). No code was renamed, moved, split or merged, and no `default_severity` changed: structural changes wait for the 0.8.0 overhaul. The X0X gap codes are listed at the end of this section.
 
