@@ -1,16 +1,16 @@
 # OCRDb domain file — PRE-1.0: no domain is ratified until 1.0; this domain's lifecycle stage is derived, not stored here — see RATIFICATION.md.
 domain: LNG
 name: language-and-internationalization
-guide: LNG (language and internationalization) covers defects that make user-facing text untranslatable,
-  ungrammatical, wrongly formatted or wrongly rendered for users in a locale, language or script other
-  than the source one. Choose LNG over ACC when the problem is translation, locale formatting or text
-  direction rather than what assistive technology can announce (an untranslated aria-label is LNG-A1A,
-  a missing accessible name is ACC-A1A). Choose COD area G (temporal, encoding-and-units) or DAT (column
-  types and persisted formats) when encoding, normalization or time handling produces a wrong result in
-  program logic or stored data rather than in displayed text, and QAL for inert hygiene in strings (typos,
-  style-only concatenation, orphaned assets). Look in A for strings that never reach the i18n layer, B
-  for numbers, dates and plurals, C for sentence composition, D for catalog keys, E for character-level
-  measurement and truncation, F for right-to-left layout.
+guide: LNG (language and internationalization) covers defects that make user-facing text untranslatable, ungrammatical,
+  wrongly formatted or wrongly rendered for users in a locale, language or script other than the source one. Choose
+  LNG over ACC when the problem is translation, locale formatting or text direction rather than what assistive
+  technology can announce (an untranslated aria-label is LNG-A1A, a missing accessible name is ACC-A1A). Choose
+  COD area G (temporal, encoding-and-units) or DAT (column types and persisted formats) when encoding, normalization
+  or time handling produces a wrong result in program logic or stored data rather than in displayed text, and
+  QAL for inert hygiene in strings (typos, style-only concatenation, orphaned assets). Look in A for strings that
+  never reach the i18n layer, B for numbers, dates and plurals, C for sentence composition, D for catalog keys
+  and translated values that break their source's placeholders or markup, E for character-level measurement and
+  truncation, F for right-to-left layout.
 areas:
   A:
     name: externalization
@@ -46,12 +46,18 @@ areas:
   D:
     name: key-drift
     guide: 'Key drift: the translation catalog and the keys code references fall out of sync. Category 1 holds
-      the key-lifecycle code (LNG-D1A).'
+      the key-lifecycle code (LNG-D1A). Category 2 holds translated values that break the structure of their source
+      (LNG-D2A).'
     categories:
       '1': key-management
+      '2': catalog-value-integrity
     category_guides:
-      '1': 'A referenced key missing with no fallback, or a renamed or unused key left behind, is LNG-D1A.
-        Easy to confuse: a string that was never given a key is LNG-A1A.'
+      '1': 'A referenced key missing with no fallback, or a renamed or unused key left behind, is LNG-D1A. Easy
+        to confuse: a string that was never given a key is LNG-A1A. A key that exists but whose translated value
+        breaks its placeholders or markup is LNG-D2A.'
+      '2': 'A translated value whose placeholders, markup, escapes or ICU or plural syntax differ from its source
+        is LNG-D2A. Easy to confuse: a key missing from the catalog is LNG-D1A, and a syntax error in an embedded
+        fragment outside the catalog is COD-C4A.'
   E:
     name: encoding
     guide: 'Encoding: user-facing text measured, truncated or indexed at the wrong unit (bytes or UTF-16 code
@@ -94,9 +100,11 @@ entries:
     - hardcoded-ui-strings-bypassing-i18n
     see_also:
     - ACC-A1A
+    - ACC-A2B
     - LNG-A1B
     - LNG-C1A
     - LNG-D1A
+    - LNG-D2A
     - QAL-C2E
     severity_range:
       floor: LOW
@@ -216,17 +224,17 @@ entries:
     provenance:
     - corpus
     recurrence: 12
-    criteria: >-
-      Qualifies when translation keys drift out of sync with the catalog — a
-      referenced key is missing with no fallback, or a renamed/unused key
-      lingers — so users see a raw key or blank instead of text (i18n catalog
-      integrity). The key-lifecycle form; a string that never entered the
-      catalog is LNG-A1A.
+    criteria: Qualifies when translation keys drift out of sync with the catalog — a referenced key is missing
+      with no fallback, or a renamed/unused key lingers — so users see a raw key or blank instead of text (i18n
+      catalog integrity). The key-lifecycle form; a string that never entered the catalog is LNG-A1A. A key that
+      exists but whose translated value breaks its placeholders or markup is LNG-D2A.
     examples:
     - translation-key-drift
     - missing-locale-fallback
     see_also:
+    - COD-C4B
     - LNG-A1A
+    - LNG-D2A
     - QAL-E2C
     severity_range:
       floor: INFO
@@ -240,6 +248,36 @@ entries:
       - to: INFO
         condition: the drift is only an orphaned key that no code path references (drop this lower and set
           floor LOW if the orphaned-key half is re-homed to QAL-E2C)
+  LNG-D2A:
+    name: translation-value-breaks-source-structure
+    default_severity: LOW
+    status: active
+    provenance:
+    - corpus
+    recurrence: 13
+    definition: 'A translated catalog value does not keep the machine-significant structure of its source: placeholders
+      are renamed, translated, dropped or added; markup, URLs or escapes are corrupted; or ICU or plural syntax
+      is malformed. The value renders unsubstituted or broken, or fails to format.'
+    criteria: Qualifies when a translation differs from its source in a placeholder, tag, escape or plural or
+      select structure, and the difference changes or breaks what the user sees. Evidence names the catalog entry,
+      the structural difference, and the rendering result. A key missing from the catalog is LNG-D1A; a never-externalized
+      string is LNG-A1A; a spelling error is QAL-C2E; a syntax error in an embedded language fragment outside
+      the translation catalog is COD-C4A.
+    see_also:
+    - COD-C4A
+    - LNG-A1A
+    - LNG-D1A
+    - QAL-C2E
+    severity_range:
+      floor: LOW
+      ceiling: MEDIUM
+      raise_when:
+      - to: MEDIUM
+        condition: the broken value raises at format time and stops the screen or message from rendering, or drops
+          a value the user needs, such as an amount, a date or a name
+    notes: '0.7.0 gap code from the X0X harvest: reviewers filed this hazard under LNG-X0X (no code fits) 183
+      times on 13 distinct target repositories, and adversarial verification against the catalog found no existing
+      home.'
   LNG-E1A:
     name: byte-vs-codepoint-length-confusion
     default_severity: LOW

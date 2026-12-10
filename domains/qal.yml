@@ -23,10 +23,10 @@ areas:
       '1': Naming problems. QAL-A1B is a mixed naming style. QAL-A1C is a name that clashes with an existing
         domain concept. A misleading test or helper name is TST-C3B or TST-C3C, and a cross-host field-name
         mismatch is QAL-F3C.
-      '2': Clarity of an expression or literal. Use QAL-A2B for precedence a reader can misread, QAL-A2C for
-        an unexplained number or a fixed index, and QAL-A2D for comments that only restate the code. A hardcoded
+      '2': Clarity of an expression or literal. Use QAL-A2B for precedence a reader can misread, QAL-A2C for an
+        unexplained number or a fixed index, and QAL-A2D for comments that only restate the code. A hardcoded
         index that is actually wrong is COD-A2B, and an out-of-range access is COD-A2C. A precedence bug that
-        actually evaluates wrongly has no specific code yet (COD-X0X). The same magic value in a test is TST-C5D.
+        actually evaluates wrongly is COD-H2C. The same magic value in a test is TST-C5D.
   B:
     name: style-and-formatting
     guide: 'Mechanical style: import statements, whitespace and layout, and string-building idioms. Most entries
@@ -216,11 +216,12 @@ entries:
     - '`"**Found by:** %s%s" % (src, "  \u00b7  model: %s" % prov["model"] if prov.get("model") else "")` reads,
       at a glance, as if the ternary applies to the wrong operand'
     - Awkward line break in a conditional expression obscures which branch a continuation line belongs to
-    criteria: Qualifies when an expression evaluates correctly but its operator precedence or line breaks
-      let a reader misread which operand a ternary, boolean or arithmetic operator binds. If the precedence
-      actually gives the wrong result, it is a correctness defect (COD; no specific code exists yet, so use
-      COD-X0X). Deeply nested conditional expressions are QAL-H1B.
+    criteria: Qualifies when an expression evaluates correctly but its operator precedence or line breaks let
+      a reader misread which operand a ternary, boolean or arithmetic operator binds. If the precedence actually
+      gives the wrong result, it is a correctness defect, COD-H2C. Deeply nested conditional expressions are QAL-H1B.
     see_also:
+    - COD-H2A
+    - COD-H2C
     - QAL-H1B
     severity_range:
       floor: INFO
@@ -723,11 +724,14 @@ entries:
     recurrence: 1
     examples:
     - Shipped commit-message template contains the typo 'kim port' instead of 'kimi port'
-    criteria: Qualifies when text that ships to users or downstream tools (templates, messages, published
-      docs) contains a spelling error. A misspelt identifier, key or command that breaks a lookup or invocation
-      is a correctness defect (COD-X0X), not this code.
+    criteria: Qualifies when text that ships to users or downstream tools (templates, messages, published docs)
+      contains a spelling error. A misspelt identifier, key or command that breaks a lookup or invocation is a
+      correctness defect (COD-C4B for a string or declarative reference, COD-D3D for a code identifier or member),
+      not this code.
     see_also:
+    - COD-C4B
     - LNG-A1A
+    - LNG-D2A
     severity_range:
       floor: INFO
       ceiling: LOW
@@ -802,15 +806,15 @@ entries:
     recurrence: 8
     cwe:
     - CWE-1041
-    criteria: >-
-      Qualifies per-instance when the same constant is defined in two or more
-      places and should be unified — the finding is the duplicate definitions
-      themselves. When the hazard is the STRUCTURAL lack of a canonical owner that
-      a proper fix must establish (an ownership / aliasing change), that is
-      ARC-A5A. A dead, unimported stricter duplicate is instead QAL-E1B.
+    criteria: Qualifies per-instance when the same constant is defined in two or more places and should be unified
+      — the finding is the duplicate definitions themselves. When the hazard is the STRUCTURAL lack of a canonical
+      owner that a proper fix must establish (an ownership / aliasing change), that is ARC-A5A. A dead, unimported
+      stricter duplicate is instead QAL-E1B. The same key defined twice with conflicting contents, where one definition
+      silently wins, is COD-C4C.
     see_also:
     - ARC-A3B
     - ARC-A5A
+    - COD-C4C
     - QAL-E1B
     - TST-G1B
     - TST-G2D
@@ -864,14 +868,15 @@ entries:
     examples:
     - Ruff's `[tool.ruff.lint.pydocstyle] convention = "google"` is dead configuration because the "D" rule set
       that would consume it is never selected
-    criteria: Qualifies when a config setting has no effect because the feature, rule set or consumer that
-      reads it is not enabled or does not exist. If the setting makes a reader believe a policy or gate is
-      enforced when it is not, it is ARC-F1E. Contradictory lint settings are ARC-B1E. A lint gate whose scope
-      misses files is ARC-C1D.
+    criteria: Qualifies when a config setting has no effect because the feature, rule set or consumer that reads
+      it is not enabled or does not exist. If the setting makes a reader believe a policy or gate is enforced
+      when it is not, it is ARC-F1E. Contradictory lint settings are ARC-B1E. A lint gate whose scope misses files
+      is ARC-C1D. A function parameter or option accepted and never applied in code is COD-D4A.
     see_also:
     - ARC-B1E
     - ARC-D2D
     - ARC-F1E
+    - COD-D4A
     severity_range:
       floor: INFO
       ceiling: LOW
@@ -968,6 +973,7 @@ entries:
       are TST-E1B.
     see_also:
     - COD-E2A
+    - COD-H2B
     - QAL-E1B
     - QAL-E2B
     - TST-E1B

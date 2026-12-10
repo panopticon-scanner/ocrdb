@@ -264,6 +264,7 @@ entries:
     see_also:
     - ARC-A2D
     - ARC-B3C
+    - COD-E2C
     - QAL-B1B
     severity_range:
       floor: LOW
@@ -415,6 +416,7 @@ entries:
     - ARC-A5A
     - ARC-A5B
     - COD-C3B
+    - COD-C4C
     - QAL-D1B
     severity_range:
       floor: INFO
@@ -475,6 +477,7 @@ entries:
       without a matching probe entry
     see_also:
     - ARC-A5B
+    - COD-C4C
     - QAL-E2B
     - TST-A2A
     criteria: Qualifies when a hand-maintained list or registry mirrors an authoritative registry and no test
@@ -1054,6 +1057,7 @@ entries:
     - ARC-D1A
     - COD-C2D
     - COD-E1A
+    - COD-E4C
     severity_range:
       floor: LOW
       ceiling: HIGH
@@ -1188,6 +1192,8 @@ entries:
       test for the boundary case is TST-A2D.
     see_also:
     - COD-B2A
+    - COD-C5A
+    - COD-C5B
     - COD-D1C
     - TST-A2D
     severity_range:
@@ -1323,6 +1329,8 @@ entries:
       is absent but breaks nothing is the inert ARC-D3B.
     see_also:
     - ARC-D3B
+    - COD-C4B
+    - COD-D3D
     - QAL-C1C
     - TST-E1A
     severity_range:
@@ -1721,6 +1729,7 @@ entries:
       same codebase does recover. A compound operation that is not atomic is COD-F1A; a missing database transaction
       boundary is DAT-D1B; retry without backoff is OPS-A1B.
     see_also:
+    - COD-A1E
     - COD-F1A
     - DAT-D1B
     - OPS-A1B
@@ -1752,6 +1761,7 @@ entries:
     - AGT-C1B
     - ARC-E2C
     - ARC-F2E
+    - COD-D4A
     - QAL-E1A
     - SEC-G3C
     severity_range:
@@ -1893,18 +1903,17 @@ entries:
     examples:
     - Write-guard fails silently open (no deny, no warning) when the allowlist file is missing or malformed
     - Tool-policy enforcement silently degrades to prompt-only ("advisory") when a host agent isn't registered
-    criteria: >-
-      Qualifies — and is the single home for the write-guard fail-open incident —
-      when a SECURITY / ENFORCEMENT control (write-guard, tool-policy) degrades to
-      permit, allow, or advisory because its own config or context is missing,
-      malformed, or unregistered: the gate opens. A general, non-enforcement
-      component that skips malformed input is ARC-F2D; the config-loading code's
-      fail-open choice viewed as a correctness defect is COD-B1A; a detection /
-      scan tool that silently loses coverage is SEC-G2B.
+    criteria: 'Qualifies — and is the single home for the write-guard fail-open incident — when a SECURITY / ENFORCEMENT
+      control (write-guard, tool-policy) degrades to permit, allow, or advisory because its own config or context
+      is missing, malformed, or unregistered: the gate opens. A general, non-enforcement component that skips
+      malformed input is ARC-F2D; the config-loading code''s fail-open choice viewed as a correctness defect is
+      COD-B1A; a detection / scan tool that silently loses coverage is SEC-G2B. An empty restriction value read
+      as everything in ordinary application logic is COD-C5A.'
     see_also:
     - ARC-F1E
     - ARC-F2D
     - COD-B1A
+    - COD-C5A
     - SEC-F1B
     - SEC-G2B
     severity_range:
@@ -1996,6 +2005,7 @@ entries:
     - ARC-D2F
     - ARC-G1A
     - ARC-G2A
+    - COD-C4C
     - COD-D2C
     - QAL-C2B
     severity_range:

@@ -1,40 +1,48 @@
 # OCRDb domain file — PRE-1.0: no domain is ratified until 1.0; this domain's lifecycle stage is derived, not stored here — see RATIFICATION.md.
 domain: ACC
 name: accessibility
-guide: 'ACC (accessibility) covers user-facing defects that stop people using assistive technology (screen
-  readers, keyboard-only navigation, reduced-motion settings) or with perceptual differences (colour vision,
-  motion sensitivity) from perceiving or operating the UI, each tied to a WCAG success criterion. Choose
-  ACC over QAL for any UI regression that is an assistive-technology defect (SCHEMA routing: ACC exclusively
-  owns these); choose LNG instead when the problem is translation, locale formatting or text direction,
-  even if the string is an aria-label or alt text. Look in A (semantics) for missing names and text alternatives,
-  B (keyboard) for operability and visible focus, C (forms) for unlabeled inputs, D (live-regions) for
-  unannounced runtime changes, E (contrast) for colour-only information, and F (motion) for animation
-  that ignores user preference.'
+guide: 'ACC (accessibility) covers user-facing defects that stop people using assistive technology (screen readers,
+  keyboard-only navigation, reduced-motion settings) or with perceptual differences (colour vision, motion sensitivity)
+  from perceiving or operating the UI, each tied to a WCAG success criterion. Choose ACC over QAL for any UI regression
+  that is an assistive-technology defect (SCHEMA routing: ACC exclusively owns these); choose LNG instead when
+  the problem is translation, locale formatting or text direction, even if the string is an aria-label or alt
+  text. Look in A (semantics) for missing names and text alternatives and for control state or semantics that
+  are missing or false, B (keyboard) for operability and visible focus, C (forms) for unlabeled inputs, D (live-regions)
+  for unannounced runtime changes, E (contrast) for colour-only information, and F (motion) for animation that
+  ignores user preference.'
 areas:
   A:
     name: semantics
-    guide: 'Semantics: whether elements expose what assistive technology needs to announce them, chiefly an
-      accessible name for controls and a text alternative for informational non-text content. Category 1 holds
-      the missing-name code (ACC-A1A) and the missing-alternative code (ACC-A1B).'
+    guide: 'Semantics: whether elements expose what assistive technology needs to announce them, chiefly an accessible
+      name for controls and a text alternative for informational non-text content. Category 1 holds the missing-name
+      code (ACC-A1A) and the missing-alternative code (ACC-A1B). Category 2 holds control state that is not exposed
+      (ACC-A2A) and roles, states or references that are present but false (ACC-A2B).'
     categories:
       '1': accessible-names
+      '2': state-and-semantics-fidelity
     category_guides:
       '1': 'An operable control (button, link, icon toggle) with no accessible name is ACC-A1A; an informational
-        image, icon, chart or media item with no text alternative is ACC-A1B. Easy to confuse: an unlabeled
-        form input is ACC-C1A, not ACC-A1A; a clickable div with no role is ACC-B1A even if it also lacks
-        a name; a name that exists but is hardcoded outside the i18n layer is LNG-A1A.'
+        image, icon, chart or media item with no text alternative is ACC-A1B. Easy to confuse: an unlabeled form
+        input is ACC-C1A, not ACC-A1A; a clickable div with no role is ACC-B1A even if it also lacks a name; a
+        name that exists but is hardcoded outside the i18n layer is LNG-A1A. A control whose name is present but
+        whose state is not exposed is ACC-A2A.'
+      '2': A control whose pressed, selected, expanded, checked or current state is shown only visually is ACC-A2A;
+        a role, state, property, id reference or name that is present but false is ACC-A2B. A2A is absence and
+        A2B a wrong value. A missing name is ACC-A1A; state shown by colour alone to sighted users is ACC-E1A.
   B:
     name: keyboard
-    guide: 'Keyboard: whether every control can be reached and operated without a pointer and whether the
-      user can see where focus is. Category 1 holds the non-interactive-element-as-control code (ACC-B1A)
-      and the suppressed-focus-indicator code (ACC-B1B).'
+    guide: 'Keyboard: whether every control can be reached and operated without a pointer and whether the user
+      can see where focus is. Category 1 holds the non-interactive-element-as-control code (ACC-B1A), the suppressed-focus-indicator
+      code (ACC-B1B), and the native control taken out of keyboard reach (ACC-B1C).'
     categories:
       '1': keyboard-operability
     category_guides:
       '1': 'A div/span (or other non-interactive element) wired as a control without role and keyboard handling
         is ACC-B1A; a focusable control whose focus outline is removed with no visible replacement is ACC-B1B.
-        The test that separates them: if the element cannot receive or act on keyboard input it is B1A; if
-        it can but focus is invisible it is B1B. A native control that merely lacks a name is ACC-A1A.'
+        The test that separates them: if the element cannot receive or act on keyboard input it is B1A; if it
+        can but focus is invisible it is B1B. A native control that merely lacks a name is ACC-A1A. A native or
+        focusable control removed from the tab order or made pointer-only (tabindex=-1, hover-only, drag-only)
+        is ACC-B1C: B1A is the wrong element, B1C the right element cut off from the keyboard.'
   C:
     name: forms
     guide: 'Forms: whether form fields expose their purpose to assistive technology through a programmatic
@@ -84,20 +92,24 @@ entries:
     provenance:
     - corpus
     recurrence: 52
-    criteria: Qualifies when an operable control (button, link, toggle, menu trigger), typically icon-only
-      or graphic, exposes no programmatic accessible name (no text content, aria-label, aria-labelledby or
-      title that the accessible-name computation resolves), so a screen-reader user hears only its role and
-      cannot identify its purpose, violating WCAG 4.1.2 Name, Role, Value. Evidence names the control and
-      the action it performs. A form input with no associated label is ACC-C1A; a div/span wired as a control
-      without role or keyboard support is ACC-B1A (cite A1A only if the name is the sole missing piece); informational
-      non-text content with no alternative is ACC-A1B; a name that exists but is a hardcoded untranslated
-      string is LNG-A1A.
+    criteria: Qualifies when an operable control (button, link, toggle, menu trigger), typically icon-only or
+      graphic, exposes no programmatic accessible name (no text content, aria-label, aria-labelledby or title
+      that the accessible-name computation resolves), so a screen-reader user hears only its role and cannot identify
+      its purpose, violating WCAG 4.1.2 Name, Role, Value. Evidence names the control and the action it performs.
+      A form input with no associated label is ACC-C1A; a div/span wired as a control without role or keyboard
+      support is ACC-B1A (cite A1A only if the name is the sole missing piece); informational non-text content
+      with no alternative is ACC-A1B; a name that exists but is a hardcoded untranslated string is LNG-A1A. A
+      control whose state (pressed, expanded, selected) is not exposed is ACC-A2A; a role, state or name that
+      is present but false is ACC-A2B.
     examples:
     - icon-only-control-missing-accessible-name
     - icon-only-button-missing-accessible-name
     see_also:
     - ACC-A1B
+    - ACC-A2A
+    - ACC-A2B
     - ACC-B1A
+    - ACC-B1C
     - ACC-C1A
     - LNG-A1A
     severity_range:
@@ -144,6 +156,73 @@ entries:
         condition: The same information is present as text adjacent to the image on the same view, so the
           defect is announcement noise (a filename or 'image' read aloud) rather than lost information; the
           correct fix is alt="".
+  ACC-A2A:
+    name: control-state-not-exposed-programmatically
+    default_severity: MEDIUM
+    status: active
+    provenance:
+    - corpus
+    recurrence: 9
+    definition: A toggle, tab, filter, menu trigger, disclosure or navigation item shows its selected, pressed,
+      expanded, checked or current state only visually, with no aria-pressed, aria-selected, aria-expanded, aria-checked,
+      aria-current or native equivalent, so screen-reader users cannot tell the control's state (WCAG 4.1.2 Name,
+      Role, Value).
+    criteria: Qualifies when an operable control has a state that changes (on or off, selected, expanded, current
+      page) and the state is conveyed only by a visual cue (style, icon, position) with no programmatic state
+      attribute or native element that carries it. Evidence names the control, the visual state cue, and the missing
+      state attribute. A control with no accessible name is ACC-A1A; state shown to sighted users by colour alone
+      is ACC-E1A; a state attribute that is present but wrong or stale is ACC-A2B.
+    see_also:
+    - ACC-A1A
+    - ACC-A2B
+    - ACC-E1A
+    severity_range:
+      floor: LOW
+      ceiling: HIGH
+      raise_when:
+      - to: HIGH
+        condition: the unexposed state is the only way to know which option is selected on a path the user must
+          complete, such as a required choice in a sign-in or checkout flow
+      lower_when:
+      - to: LOW
+        condition: the state is also given in the control's accessible name or in adjacent text that is announced
+          with it
+    notes: '0.7.0 gap code from the X0X harvest: reviewers filed this hazard under ACC-X0X (no code fits) 11 times
+      on 9 distinct target repositories, and adversarial verification against the catalog found no existing home.'
+  ACC-A2B:
+    name: aria-semantics-misrepresent-element
+    default_severity: MEDIUM
+    status: active
+    provenance:
+    - corpus
+    recurrence: 9
+    definition: 'ARIA or native semantics are present but false: an invalid attribute value, a role that contradicts
+      the control''s behaviour, an id reference (aria-labelledby, aria-describedby, aria-controls) that points
+      at a wrong or missing element, the same state set on every member of a group, or an accessible name that
+      no longer matches the action. Assistive technology announces something the element is not or does not do.'
+    criteria: Qualifies when an element carries a role, state, property or accessible name whose value contradicts
+      what the element is or does. Evidence names the element, the attribute or role, and what assistive technology
+      announces against what the element actually is or does. A state that is never exposed at all is ACC-A2A;
+      a control with no accessible name is ACC-A1A; an unlabeled form field is ACC-C1A; a correct label that is
+      a hardcoded untranslated literal is LNG-A1A, while an ARIA token value translated into an invalid value
+      is this code.
+    see_also:
+    - ACC-A1A
+    - ACC-A2A
+    - ACC-C1A
+    - LNG-A1A
+    severity_range:
+      floor: LOW
+      ceiling: HIGH
+      raise_when:
+      - to: HIGH
+        condition: the false semantics make a control on a required path announce as non-operable or as a different
+          action, such as a button exposed as presentation or a label naming the opposite action
+      lower_when:
+      - to: LOW
+        condition: the announced text is wrong only in wording and still identifies the control's purpose
+    notes: '0.7.0 gap code from the X0X harvest: reviewers filed this hazard under ACC-X0X (no code fits) 14 times
+      on 9 distinct target repositories, and adversarial verification against the catalog found no existing home.'
   ACC-B1A:
     name: non-interactive-element-used-as-control
     default_severity: HIGH
@@ -152,17 +231,19 @@ entries:
     - corpus
     recurrence: 32
     criteria: Qualifies when a div, span or other non-interactive element is wired as a control (click handler)
-      without a native element or the full ARIA pattern (role, tabindex=0, and Enter/Space key handling),
-      so keyboard and assistive-technology users cannot reach, identify or operate it, violating WCAG 2.1.1
-      Keyboard and 4.1.2 Name, Role, Value. Evidence names the element and its handler. A native, focusable
-      control whose focus is merely invisible is ACC-B1B; a native control that is operable but has no accessible
-      name is ACC-A1A.
+      without a native element or the full ARIA pattern (role, tabindex=0, and Enter/Space key handling), so keyboard
+      and assistive-technology users cannot reach, identify or operate it, violating WCAG 2.1.1 Keyboard and 4.1.2
+      Name, Role, Value. Evidence names the element and its handler. A native, focusable control whose focus is
+      merely invisible is ACC-B1B; a native control that is operable but has no accessible name is ACC-A1A. A
+      native or focusable control taken out of keyboard reach (tabindex=-1, hover-only, a pointer-only handler)
+      is ACC-B1C.
     examples:
     - div-clickable-lacks-role-and-tabindex
     - non-interactive-element-used-as-control
     see_also:
     - ACC-A1A
     - ACC-B1B
+    - ACC-B1C
     severity_range:
       floor: MEDIUM
       ceiling: HIGH
@@ -191,6 +272,7 @@ entries:
     - outline-none-without-replacement
     see_also:
     - ACC-B1A
+    - ACC-B1C
     severity_range:
       floor: LOW
       ceiling: HIGH
@@ -203,6 +285,34 @@ entries:
       - to: LOW
         condition: The suppression is limited to elements that receive focus only programmatically (tabindex=-1
           containers such as a heading focused after route change), not tab-stop controls.
+  ACC-B1C:
+    name: native-control-not-keyboard-operable
+    default_severity: HIGH
+    status: active
+    provenance:
+    - corpus
+    recurrence: 17
+    definition: 'A native or focusable control is taken out of keyboard reach or operation: tabindex=-1 on an
+      operable control, a control shown only on pointer hover, a visually hidden input with no focusable proxy,
+      a pointer-only event handler, or drag-only interaction with no keyboard alternative (WCAG 2.1.1 Keyboard).'
+    criteria: Qualifies when a control built from a native or focusable element cannot be reached with Tab or
+      activated with Enter or Space (or the widget's documented keys), and the same view offers no equivalent
+      keyboard path. Evidence names the control and the mechanism that removes it from the tab order or makes
+      keyboard activation a no-op. A div or span wired as a control without role or key handling is ACC-B1A; a
+      focusable control whose focus indicator is invisible is ACC-B1B; a control with no accessible name is ACC-A1A.
+    see_also:
+    - ACC-A1A
+    - ACC-B1A
+    - ACC-B1B
+    severity_range:
+      floor: MEDIUM
+      ceiling: HIGH
+      lower_when:
+      - to: MEDIUM
+        condition: the action is secondary, such as a shortcut or a reorder handle, and the same outcome is reachable
+          by keyboard elsewhere in the flow
+    notes: '0.7.0 gap code from the X0X harvest: reviewers filed this hazard under ACC-X0X (no code fits) 28 times
+      on 17 distinct target repositories, and adversarial verification against the catalog found no existing home.'
   ACC-C1A:
     name: input-missing-programmatic-label
     default_severity: MEDIUM
@@ -221,6 +331,7 @@ entries:
     - placeholder-used-as-label
     see_also:
     - ACC-A1A
+    - ACC-A2B
     - ACC-D1A
     severity_range:
       floor: LOW
@@ -273,17 +384,18 @@ entries:
     provenance:
     - corpus
     recurrence: 11
-    criteria: Qualifies when colour is the only visual means of conveying information, indicating an action,
-      prompting a response or distinguishing an element (e.g. red-only error text, a link distinguished from
-      body text only by hue, selection shown only by colour), so users who cannot perceive the colour lose
-      the information, violating WCAG 1.4.1 Use of Color. Evidence names the cue and the information it carries.
-      Informational content with no text alternative at all is ACC-A1B; insufficient contrast ratio (WCAG
-      1.4.3/1.4.11) is not this code.
+    criteria: Qualifies when colour is the only visual means of conveying information, indicating an action, prompting
+      a response or distinguishing an element (e.g. red-only error text, a link distinguished from body text only
+      by hue, selection shown only by colour), so users who cannot perceive the colour lose the information, violating
+      WCAG 1.4.1 Use of Color. Evidence names the cue and the information it carries. Informational content with
+      no text alternative at all is ACC-A1B; insufficient contrast ratio (WCAG 1.4.3/1.4.11) is not this code.
+      A state that sighted users see but assistive technology is never told is ACC-A2A.
     examples:
     - selection-state-color-only
     - error-conveyed-by-color-alone
     see_also:
     - ACC-A1B
+    - ACC-A2A
     severity_range:
       floor: LOW
       ceiling: MEDIUM
