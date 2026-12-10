@@ -1227,6 +1227,20 @@ class TestGuideFile(unittest.TestCase):
                 area.pop("guide", None)
                 area.pop("category_guides", None)
         self.assertIsNone(build_guide.render_guide_tsv(bundle))
+        # no guide file, so the menus name none
+        menus = build_bundle.build_menus(bundle)
+        self.assertNotIn("guide.tsv", menus)
+        self.assertNotIn("Guide: ", menus)
+        self.assertEqual(menus.splitlines()[:3],
+                         ["# OCRDb menus — Gate C form (generated; do not edit)",
+                          "Version: 0.0.0-test", ""])
+
+    def test_no_guides_build_writes_no_guide_file_and_no_pointer(self):
+        # the 0.6.0 bundle predates guides: a rebuild from it names no guide file
+        base = json.load(open(os.path.join(ROOT, "build/ocrdb-0.6.0.json")))
+        import build_guide
+        self.assertIsNone(build_guide.render_guide_tsv(base))
+        self.assertNotIn("guide.tsv", build_bundle.build_menus(base))
 
     def test_guides_appear_in_catalog_and_menus(self):
         import build_catalog

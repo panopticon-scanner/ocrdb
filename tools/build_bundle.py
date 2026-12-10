@@ -103,9 +103,13 @@ def _guide_line(text):
 def build_menus(bundle):
     ver = bundle["version"]
     lines = ["# OCRDb menus — Gate C form (generated; do not edit)",
-             f"Version: {ver}",
-             f"Area and category guides: grep ocrdb-{ver}-guide.tsv by key, "
-             "e.g. '^COD-H'", ""]
+             f"Version: {ver}"]
+    # Point at the guide file only when the build writes one: the same test
+    # render_guide_tsv uses to return None (no guide anywhere, pre-0.7.0).
+    if any(build_guide.domain_outline(bundle, d) for d in bundle["domains"]):
+        lines.append(f"Area and category guides: grep ocrdb-{ver}-guide.tsv by key, "
+                     "e.g. '^COD-H'")
+    lines.append("")
     for dom_code, dom in bundle["domains"].items():
         lines.append(f"# MENU {dom_code} ({dom['name']})")
         if g := _guide_line(dom.get("guide")):
