@@ -394,7 +394,8 @@ class TestBundleBuild(unittest.TestCase):
                                                  superseded_by="SEC-A1B")
         bundle = build_bundle.build_bundle(docs, "0.0.0-test")
         menus = build_bundle.build_menus(bundle)
-        self.assertNotIn("SEC-A3A ", menus)
+        # no menu entry line; guide lines may still name the code in prose
+        self.assertFalse([ln for ln in menus.splitlines() if ln.startswith("SEC-A3A ")])
 
     def test_build_aborts_on_schema_error(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -1145,3 +1146,300 @@ class TestSeverityRangeAndGuides(unittest.TestCase):
         bundle = build_bundle.build_bundle(_real_docs(), "0.0.0-test")
         for dom in bundle["domains"].values():
             self.assertTrue(dom.get("guide"))
+
+
+class TestGuideFile(unittest.TestCase):
+    """0.7.0: build/ocrdb-<ver>-guide.tsv, the greppable routing hierarchy.
+    Its format is fixed by panopticon's render_guide_tsv (byte-identical)."""
+
+    def _build(self, out):
+        with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+            rc = build_bundle.main(["--version", "0.0.0-test",
+                                    "--domains-dir", os.path.join(ROOT, "domains"),
+                                    "--out", out])
+        self.assertEqual(rc, 0)
+        with open(os.path.join(out, "ocrdb-0.0.0-test-guide.tsv"), "rb") as fh:
+            return fh.read()
+
+    def test_build_writes_one_row_per_domain_area_category_and_code(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            raw = self._build(tmp)
+            bundle = json.load(open(os.path.join(tmp, "ocrdb-0.0.0-test.json")))
+        text = raw.decode("utf-8")
+        self.assertTrue(text.endswith("\n"))
+        self.assertNotIn("\r", text)
+        rows = [line.split("\t") for line in text.splitlines()]
+        expected = {}
+        for dc, dom in bundle["domains"].items():
+            expected[dc] = "domain"
+            for ak, area in dom["areas"].items():
+                expected[f"{dc}-{ak}"] = "area"
+                for ck in area["categories"]:
+                    expected[f"{dc}-{ak}{ck}"] = "category"
+            for code in dom["entries"]:
+                expected[code] = "code"
+        got = {r[0]: r[1] for r in rows}
+        self.assertEqual(len(rows), len(got), "a key appears twice")
+        self.assertEqual(got, expected)
+        self.assertEqual(sum(1 for r in rows if r[1] == "code"), 457)
+        for r in rows:
+            self.assertEqual(len(r), 5 if r[1] == "code" else 4, r[0])
+            for field in r:
+                self.assertEqual(field, " ".join(field.split()), r[0])
+        by_key = {r[0]: r for r in rows}
+        sec = bundle["domains"]["SEC"]
+        self.assertEqual(by_key["SEC"][2:], ["Security", " ".join(sec["guide"].split())])
+        self.assertEqual(by_key["SEC-A1"][3],
+                         " ".join(sec["areas"]["A"]["category_guides"]["1"].split()))
+        self.assertTrue(by_key["SEC-A3A"][3].startswith("CRITICAL ("))
+        self.assertTrue(by_key["SEC-A3A"][4].startswith("see_also: "))
+        # hierarchical order: each code follows its own category row
+        keys = [r[0] for r in rows]
+        self.assertLess(keys.index("SEC-A1"), keys.index("SEC-A1A"))
+        self.assertLess(keys.index("SEC-A1A"), keys.index("SEC-A2"))
+
+    def test_build_is_deterministic(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(self._build(os.path.join(tmp, "a")),
+                             self._build(os.path.join(tmp, "b")))
+
+    def test_embedded_tabs_and_newlines_are_collapsed(self):
+        import build_guide
+        bundle = build_bundle.build_bundle(_real_docs(), "0.0.0-test")
+        sec = bundle["domains"]["SEC"]
+        sec["guide"] = "line one\nline\ttwo\r\n  three"
+        sec["areas"]["A"]["category_guides"]["1"] = "a\tb\nc"
+        sec["entries"]["SEC-A1A"]["name"] = "tab\there"
+        text = build_guide.render_guide_tsv(bundle)
+        for line in text.splitlines():
+            self.assertIn(len(line.split("\t")), (4, 5), line)
+        rows = {line.split("\t")[0]: line.split("\t") for line in text.splitlines()}
+        self.assertEqual(rows["SEC"][3], "line one line two three")
+        self.assertEqual(rows["SEC-A1"][3], "a b c")
+        self.assertEqual(rows["SEC-A1A"][2], "Tab here")
+
+    def test_no_guides_writes_no_guide_file(self):
+        import build_guide
+        bundle = build_bundle.build_bundle(_real_docs(), "0.0.0-test")
+        for dom in bundle["domains"].values():
+            dom.pop("guide", None)
+            for area in dom["areas"].values():
+                area.pop("guide", None)
+                area.pop("category_guides", None)
+        self.assertIsNone(build_guide.render_guide_tsv(bundle))
+        # no guide file, so the menus name none
+        menus = build_bundle.build_menus(bundle, build_guide.render_guide_tsv(bundle))
+        self.assertNotIn("guide.tsv", menus)
+        self.assertNotIn("Guide: ", menus)
+        self.assertEqual(menus.splitlines()[:3],
+                         ["# OCRDb menus — Gate C form (generated; do not edit)",
+                          "Version: 0.0.0-test", ""])
+
+    def test_no_guides_build_writes_no_guide_file_and_no_pointer(self):
+        # the 0.6.0 bundle predates guides: a rebuild from it names no guide file
+        base = json.load(open(os.path.join(ROOT, "build/ocrdb-0.6.0.json")))
+        import build_guide
+        self.assertIsNone(build_guide.render_guide_tsv(base))
+        self.assertNotIn("guide.tsv", build_bundle.build_menus(
+            base, build_guide.render_guide_tsv(base)))
+
+    def test_guides_appear_in_catalog_and_menus(self):
+        import build_catalog
+        import build_guide
+        bundle = build_bundle.build_bundle(_real_docs(), "0.0.0-test")
+        md = build_catalog.build_markdown(bundle)
+        menus = build_bundle.build_menus(bundle, build_guide.render_guide_tsv(bundle))
+        for dom in bundle["domains"].values():
+            g = " ".join(dom["guide"].split())
+            self.assertIn(g, md)
+            self.assertIn("Guide: " + g, menus)
+            for area in dom["areas"].values():
+                ag = " ".join(area["guide"].split())
+                self.assertIn(ag, md)
+                # menus are prompt-facing: domain guide only (owner 2026-10-27)
+                self.assertNotIn(ag, menus)
+                for cg in area["category_guides"].values():
+                    cg = " ".join(cg.split())
+                    self.assertIn(cg, md)
+                    self.assertNotIn(cg, menus)
+        # each guide sits under its own heading
+        sec = bundle["domains"]["SEC"]
+        self.assertIn("**SEC-A1 · command-execution**\n\n"
+                      + " ".join(sec["areas"]["A"]["category_guides"]["1"].split()), md)
+        self.assertIn("### SEC-A1 command-execution\nSEC-A1A ", menus)
+        self.assertEqual(menus.count("Guide: "), len(bundle["domains"]))
+        self.assertIn("Area and category guides: grep ocrdb-0.0.0-test-guide.tsv"
+                      " by key, e.g. '^COD-H'", menus.splitlines()[2])
+
+    def test_html_carries_guides_and_keeps_script_breakout_escaped(self):
+        import build_catalog
+        payload = "</script><img src=x onerror=alert(1)>"
+        bundle = {
+            "version": "0.0.0-test", "license": "test",
+            "domains": {"SEC": {
+                "name": "security", "guide": "domain " + payload,
+                "areas": {"A": {"name": "injection", "guide": "area " + payload,
+                                "categories": {"1": "cmd"},
+                                "category_guides": {"1": "cat " + payload + " __DATA__"}}},
+                "entries": {"SEC-A1A": {"name": "x-entry", "default_severity": "HIGH"}},
+            }},
+        }
+        out = build_catalog.build_html(bundle)
+        self.assertNotIn("</script><img", out)
+        self.assertEqual(out.count("</script>"), 1)
+        domains = out.split("const DOMAINS=", 1)[1].split(";\nconst GUIDES=", 1)[0]
+        guides = out.split("const GUIDES=", 1)[1].split(";\n", 1)[0]
+        self.assertEqual(json.loads(domains)[0]["guide"], "domain " + payload)
+        self.assertEqual(json.loads(guides), {
+            "SEC-A": {"name": "injection", "guide": "area " + payload},
+            "SEC-A1": {"name": "cmd", "guide": "cat " + payload + " __DATA__"}})
+        data = out.split("const DATA=", 1)[1].split(";\nconst DOMAINS=", 1)[0]
+        self.assertEqual(json.loads(data)[0]["category"], "SEC-A1")
+
+    # -- review nits (seat review, APPROVE WITH NITS) --------------------------
+
+    _SYNTH = """domain: SEC
+name: security
+guide: Synthetic SEC guide.
+areas:
+  A:
+    name: injection
+    guide: Synthetic area guide.
+    categories:
+      1: command-execution
+    category_guides:
+      '1': Synthetic category guide for int-keyed category one.
+entries:
+  SEC-A1A:
+    name: synthetic-entry
+    default_severity: HIGH
+    status: active
+    provenance: [corpus]
+    definition: A synthetic entry.
+    criteria: Qualifies in this synthetic test only.
+"""
+
+    def _synth_main(self, tmp, text):
+        dom_dir = os.path.join(tmp, "domains")
+        os.makedirs(dom_dir, exist_ok=True)
+        with open(os.path.join(dom_dir, "sec.yml"), "w", encoding="utf-8") as fh:
+            fh.write(text)
+        out = os.path.join(tmp, "out")
+        err = io.StringIO()
+        from unittest import mock
+        # a one-domain synthetic catalog: domain-list parity is not under test
+        with redirect_stdout(io.StringIO()), redirect_stderr(err), \
+                mock.patch.object(build_bundle.validate_mod, "domain_parity_errors",
+                                  return_value=[]):
+            rc = build_bundle.main(["--version", "0.0.0-test", "--domains-dir", dom_dir,
+                                    "--out", out], enforce_release_root=False)
+        self.assertEqual(rc, 0, err.getvalue())
+        return os.path.join(out, "ocrdb-0.0.0-test-guide.tsv")
+
+    def test_int_keyed_yaml_category_still_finds_its_guide(self):
+        # YAML `1:` is an int key; JSON makes it "1". The guide is rendered from
+        # the shipped JSON, so the category guide row carries its text.
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self._synth_main(tmp, self._SYNTH)
+            with open(path, encoding="utf-8") as fh:
+                rows = {line.split("\t")[0]: line.split("\t") for line in fh.read().splitlines()}
+        self.assertEqual(rows["SEC-A1"], ["SEC-A1", "category", "Command execution",
+                                          "Synthetic category guide for int-keyed category one."])
+        self.assertEqual(rows["SEC-A1A"][1], "code")
+
+    def test_a_build_with_no_guides_removes_a_stale_guide_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self._synth_main(tmp, self._SYNTH)
+            self.assertTrue(os.path.isfile(path))
+            menus = os.path.join(tmp, "out", "ocrdb-0.0.0-test-menus.md")
+            self.assertIn("guide.tsv", open(menus, encoding="utf-8").read())
+            no_guides = "\n".join(line for line in self._SYNTH.splitlines()
+                                  if "guide" not in line.lower()
+                                  and "Synthetic category" not in line) + "\n"
+            self.assertEqual(self._synth_main(tmp, no_guides), path)
+            self.assertFalse(os.path.lexists(path))
+            self.assertNotIn("guide.tsv", open(menus, encoding="utf-8").read())
+
+    def test_matches_the_panopticon_golden_file(self):
+        # tests/fixtures/guide-bundle.panopticon-7ec7ac9c.tsv was produced by
+        # panopticon's render_guide_tsv (skill/scripts/ocrdb.py) at panopticon
+        # commit 7ec7ac9c from tests/fixtures/guide-bundle.json. Panopticon is the
+        # reference for this format: OCRDb's renderer must reproduce it byte for
+        # byte. The fixture has tabs and newlines in guides and names, a domain
+        # with no guides, a deprecated code, a code with no area, and categories
+        # 1/2/10 (numeric order, longest-prefix assignment).
+        import build_guide
+        fx = os.path.join(ROOT, "tests", "fixtures")
+        with open(os.path.join(fx, "guide-bundle.json"), encoding="utf-8") as fh:
+            bundle = json.load(fh)
+        with open(os.path.join(fx, "guide-bundle.panopticon-7ec7ac9c.tsv"), "rb") as fh:
+            golden = fh.read()
+        self.assertEqual(build_guide.render_guide_tsv(bundle).encode("utf-8"), golden)
+        # the fixture exercises what it claims: a deprecated code still gets a row
+        self.assertEqual(bundle["domains"]["AAA"]["entries"]["AAA-A1B"]["status"], "deprecated")
+        self.assertIn(b"AAA-A1B\tcode\tRetired code", golden)
+        self.assertIn(b"BBB\tdomain\tBravo\t\n", golden)
+
+    def test_html_without_guides_is_the_pre_guide_page(self):
+        # A catalog with no guides renders exactly as before guides existed: no
+        # GUIDES block, no guide styles, no category subheadings, and records
+        # without the category field.
+        import build_catalog
+        with open(os.path.join(ROOT, "build", "ocrdb-0.6.0.json"), encoding="utf-8") as fh:
+            base = json.load(fh)
+        out = build_catalog.build_html(base)
+        with open(os.path.join(ROOT, "build", "ocrdb-0.6.0.html"), encoding="utf-8",
+                  newline="") as fh:
+            self.assertEqual(out, fh.read())  # the committed 0.6.0 page, byte for byte
+        self.assertNotIn("GUIDES", out)
+        self.assertNotIn(".guide{", out)
+        self.assertNotIn('"h4"', out)
+        data = out.split("const DATA=", 1)[1].split(";\nconst DOMAINS=", 1)[0]
+        self.assertNotIn("category", json.loads(data)[0])
+        domains = out.split("const DOMAINS=", 1)[1].split(";\n", 1)[0]
+        self.assertEqual(sorted(json.loads(domains)[0]), ["code", "name"])
+        guided = build_catalog.build_html(build_bundle.build_bundle(_real_docs(), "0.0.0-test"))
+        self.assertIn("const GUIDES=", guided)
+        # a category subheading is drawn only where that category has a guide
+        self.assertIn("if(cg&&cg.guide){wrap.appendChild(el(\"h4\"", guided)
+
+    def test_a_broken_guide_patch_leaves_the_views_on_disk_untouched(self):
+        import build_catalog
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as tmp:
+            bundle = os.path.join(tmp, "b.json")
+            with open(bundle, "w", encoding="utf-8") as fh:
+                json.dump(build_bundle.build_bundle(_real_docs(), "0.0.0-test"), fh)
+            html_path = os.path.join(tmp, "ocrdb-0.0.0-test.html")
+            md_path = os.path.join(tmp, "CATALOG.md")
+            for path in (html_path, md_path):
+                with open(path, "w", encoding="utf-8") as fh:
+                    fh.write("old view\n")
+            broken = [("anchor that is not in the template", "x")]
+            with mock.patch.object(build_catalog, "GUIDE_PATCHES", broken), \
+                    redirect_stdout(io.StringIO()):
+                with self.assertRaises(RuntimeError):
+                    build_catalog.main(["--bundle", bundle, "--out", tmp,
+                                        "--html-out", tmp])
+            for path in (html_path, md_path):
+                with open(path, encoding="utf-8") as fh:
+                    self.assertEqual(fh.read(), "old view\n", path)
+            self.assertEqual(sorted(os.listdir(tmp)),
+                             ["CATALOG.md", "b.json", "ocrdb-0.0.0-test.html"])
+
+    def test_build_refuses_a_version_that_is_not_semver(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = os.path.join(tmp, "out")
+            os.makedirs(out)
+            victim = os.path.join(tmp, "x-guide.tsv")
+            with open(victim, "w") as fh:
+                fh.write("keep\n")
+            for bad in ("../../x", "/x", "../x", "0.7.0/../x", "0.7", "0.7.0..1", "0.7.0-a/b"):
+                err = io.StringIO()
+                with redirect_stdout(io.StringIO()), redirect_stderr(err):
+                    rc = build_bundle.main(["--version", bad, "--domains-dir",
+                                            os.path.join(ROOT, "domains"), "--out", out])
+                self.assertNotEqual(rc, 0, bad)
+                self.assertIn("not X.Y.Z", err.getvalue(), bad)
+            self.assertEqual(os.listdir(out), [])
+            self.assertTrue(os.path.isfile(victim))

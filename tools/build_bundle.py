@@ -8,14 +8,21 @@ Ingest is pinned to the repository's own domains/ (validate.assert_release_
 domains_dir): a --domains-dir resolving anywhere else is refused loudly, so a
 provisional/candidate skeleton can never enter a shipped bundle (§4).
 
-Validates first (schema errors abort the build), then emits three
+Validates first (schema errors abort the build), then emits four
 deterministic artifacts (byte-identical across runs — no timestamps):
 
     build/ocrdb-<ver>.json          full bundle (consumers vendor + pin this)
     build/ocrdb-<ver>.sarif.json    SARIF 2.1.0 toolComponent taxonomy export
     build/ocrdb-<ver>-menus.md      Gate C menu form: one line per entry,
                                     `CODE name (SEV)` under area/category
-                                    headers — what reviewer prompts embed
+                                    headers, plus the domain guide — what
+                                    reviewer prompts embed (area/category
+                                    guides live in the guide TSV)
+    build/ocrdb-<ver>-guide.tsv     one TSV row per domain/area/category/code,
+                                    hierarchical key first, with the guide
+                                    text — agents grep it instead of loading
+                                    the catalog (tools/build_guide.py; absent
+                                    for a catalog with no guides, pre-0.7.0)
 
 Severity -> SARIF defaultConfiguration.level: CRITICAL/HIGH -> error,
 MEDIUM -> warning, LOW/INFO -> note.
@@ -23,10 +30,14 @@ MEDIUM -> warning, LOW/INFO -> note.
 import argparse
 import json
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import build_guide  # noqa: E402
 import validate as validate_mod  # noqa: E402
+
+_VERSION_RE = re.compile(r"\d+\.\d+\.\d+(?:-[0-9A-Za-z.]+)?")
 
 SARIF_LEVEL = {"CRITICAL": "error", "HIGH": "error", "MEDIUM": "warning",
                "LOW": "note", "INFO": "note"}
@@ -86,11 +97,26 @@ def build_sarif(bundle):
     }
 
 
-def build_menus(bundle):
+def _guide_line(text):
+    """A guide as one menu line (whitespace collapsed), or None when absent."""
+    text = " ".join(str(text or "").split())
+    return f"Guide: {text}" if text else None
+
+
+def build_menus(bundle, guide_tsv=None):
+    """The Gate C menus. `guide_tsv` is the rendered guide file, or None when
+    the build writes none; the menus point at the file only when it exists."""
+    ver = bundle["version"]
     lines = ["# OCRDb menus — Gate C form (generated; do not edit)",
-             f"Version: {bundle['version']}", ""]
+             f"Version: {ver}"]
+    if guide_tsv is not None:
+        lines.append(f"Area and category guides: grep ocrdb-{ver}-guide.tsv by key, "
+                     "e.g. '^COD-H'")
+    lines.append("")
     for dom_code, dom in bundle["domains"].items():
         lines.append(f"# MENU {dom_code} ({dom['name']})")
+        if g := _guide_line(dom.get("guide")):
+            lines.extend([g, ""])
         for ak in sorted(dom["areas"]):
             a = dom["areas"][ak]
             lines.append(f"## {dom_code}-{ak} {a['name']}")
@@ -123,6 +149,11 @@ def main(argv=None, *, enforce_release_root=True):
     ap.add_argument("--baseline", help="previous release bundle for the "
                                        "stability contract")
     args = ap.parse_args(argv)
+    # The version names every output path (and a stale guide file to remove):
+    # refuse anything but a plain semver before reading, writing or deleting.
+    if not _VERSION_RE.fullmatch(args.version) or ".." in args.version:
+        print(f"ERROR: --version {args.version!r} is not X.Y.Z[-pre]", file=sys.stderr)
+        return 2
 
     # Refuse to build from a catalog outside the repository's own domains/, so a
     # provisional/candidate skeleton can never enter a shipped bundle (§4).
@@ -150,11 +181,24 @@ def main(argv=None, *, enforce_release_root=True):
         "sarif": os.path.join(args.out, f"ocrdb-{args.version}.sarif.json"),
         "menus": os.path.join(args.out, f"ocrdb-{args.version}-menus.md"),
     }
-    _atomic_write(paths["bundle"],
-                  json.dumps(bundle, indent=2, sort_keys=True) + "\n")
+    guide_path = os.path.join(args.out, f"ocrdb-{args.version}-guide.tsv")
+    bundle_text = json.dumps(bundle, indent=2, sort_keys=True) + "\n"
+    # Render the guide from the shipped JSON, not the YAML dicts: JSON keys are
+    # strings, so an unquoted YAML category key (`1:`) matches its
+    # category_guides entry here exactly as it does for a bundle consumer.
+    guide = build_guide.render_guide_tsv(json.loads(bundle_text))
+    if guide is not None:
+        paths["guide"] = guide_path
+    _atomic_write(paths["bundle"], bundle_text)
     _atomic_write(paths["sarif"],
                   json.dumps(build_sarif(bundle), indent=2, sort_keys=True) + "\n")
-    _atomic_write(paths["menus"], build_menus(bundle))
+    _atomic_write(paths["menus"], build_menus(bundle, guide))
+    if guide is not None:
+        _atomic_write(paths["guide"], guide)
+    elif os.path.lexists(guide_path):
+        # A catalog with no guides ships no guide file: drop a stale one left
+        # in --out by an earlier build of this same version.
+        os.remove(guide_path)
     n = sum(len(d["entries"]) for d in bundle["domains"].values())
     print(f"built {n} entries -> {', '.join(sorted(paths.values()))}")
     return 0

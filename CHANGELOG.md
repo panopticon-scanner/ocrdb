@@ -15,6 +15,11 @@ Schema and content from the one-time 0.7.0 fit audit: one audit seat and one adv
 - **Validator.** `tools/validate.py` checks guide text, `category_guides` keys, criteria text, and every `severity_range` rule.
 - **SCHEMA** documents the `proof-backed` provenance value, which the validator already accepted.
 
+### Added — release asset (guide file)
+
+- **`ocrdb-<ver>-guide.tsv`**, written by the build next to the bundle: the guide hierarchy as a greppable TSV, one row per domain, area, category and code, hierarchical key first (`SEC`, `SEC-A`, `SEC-A1`, `SEC-A1A`), tab-separated, one line per record. Agents grep it instead of loading the catalog. The format is panopticon's `render_guide_tsv` and the output is byte-identical to it for the same bundle (`tools/build_guide.py`; a golden file from panopticon pins it in the tests). A catalog with no guides gets no guide file.
+- **Guides in the catalog views.** `CATALOG.md` and the HTML catalog show the domain, area and category guides under their headings; the HTML adds a category subheading where a category has a guide. A catalog with no guides renders as before. The menus, the prompt-facing form, carry the domain guide only and point at the guide file for area and category guidance.
+
 ### Added — catalog (X0X gap codes, 398 → 457)
 
 59 codes: COD 41, SEC 13, ACC 3, LNG 1, TST 1. Method: the 2026-12-10 re-harvest pooled 5,369 X0X filings ("no code fits") from 234 review reports and clustered them into 681 clusters. The 145 strong gaps, each on at least 3 target repositories, were verified adversarially against the catalog, which left 109 proposals. These 59 are tier 1: high confidence and filed on at least 5 distinct targets. Each new code carries `provenance: [corpus]`, `recurrence` (distinct targets), a definition, `criteria` that names its nearest neighbours, reciprocal `see_also`, and a `severity_range`. None of the 59 turned out to be covered by an existing code.
