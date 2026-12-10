@@ -13,10 +13,23 @@ import argparse
 import html
 import json
 import os
+import re
 
 
 def _sorted_entries(dom):
     return sorted(dom["entries"].items())
+
+
+def _guide(text):
+    """A guide as one line of prose (whitespace collapsed); '' when absent."""
+    return " ".join(str(text or "").split())
+
+
+def _category_key(code, area):
+    """The category key of `code` within `area` (longest matching key), or ''."""
+    tail = code.split("-", 1)[1][1:] if "-" in code else ""
+    keys = [str(k) for k in (area.get("categories") or {}) if tail.startswith(str(k))]
+    return max(keys, key=len) if keys else ""
 
 
 def build_markdown(bundle):
@@ -45,11 +58,16 @@ def build_markdown(bundle):
     for code, dom in domains.items():
         L.append(f"## {code} — {dom['name']}")
         L.append("")
+        if g := _guide(dom.get("guide")):
+            L.extend([g, ""])
         areas = dom["areas"]
         for ak in sorted(areas):
             area = areas[ak]
             L.append(f"### {code}-{ak} · {area['name']}")
             L.append("")
+            if g := _guide(area.get("guide")):
+                L.extend([g, ""])
+            cguides = area.get("category_guides") or {}
             for ck in sorted(area.get("categories") or {}):
                 cname = area["categories"][ck]
                 rows = [(c, e) for c, e in _sorted_entries(dom)
@@ -58,6 +76,8 @@ def build_markdown(bundle):
                     continue
                 L.append(f"**{code}-{ak}{ck} · {cname}**")
                 L.append("")
+                if g := _guide(cguides.get(ck)):
+                    L.extend([g, ""])
                 L.append("| Code | Issue | Severity | CWE | Notes |")
                 L.append("|---|---|---|---|---|")
                 for c, e in rows:
@@ -82,9 +102,11 @@ def _catalog_data(bundle):
         areas = dom["areas"]
         for code, e in _sorted_entries(dom):
             area = code.split("-")[1][0]
+            ck = _category_key(code, areas.get(area, {}))
             recs.append({
                 "code": code, "domain": dcode, "domainName": dom["name"],
                 "area": f"{dcode}-{area}", "areaName": areas.get(area, {}).get("name", ""),
+                "category": f"{dcode}-{area}{ck}" if ck else "",
                 "name": e["name"], "sev": e["default_severity"],
                 "cwe": e.get("cwe") or [], "character": e.get("character", "defect"),
                 "automated_by": e.get("automated_by") or [],
@@ -93,6 +115,21 @@ def _catalog_data(bundle):
                 "examples": e.get("examples") or [],
             })
     return recs
+
+
+def _guide_data(bundle):
+    """Area and category guides keyed by hierarchical key ('SEC-A', 'SEC-A1'),
+    as {key: {"name", "guide"}}, for the HTML view's headings."""
+    out = {}
+    for dcode, dom in bundle["domains"].items():
+        for ak, area in (dom.get("areas") or {}).items():
+            out[f"{dcode}-{ak}"] = {"name": area.get("name", ""),
+                                    "guide": _guide(area.get("guide"))}
+            cguides = area.get("category_guides") or {}
+            for ck, cname in (area.get("categories") or {}).items():
+                out[f"{dcode}-{ak}{ck}"] = {"name": cname,
+                                            "guide": _guide(cguides.get(ck))}
+    return out
 
 
 HTML_TEMPLATE = r"""<!doctype html>
@@ -137,6 +174,10 @@ details.dom>summary .dn{color:var(--muted);font-weight:400;font-size:.9rem}
 .area{padding:2px 16px 8px}
 .area h3{font-family:var(--sans);font-size:.82rem;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);margin:16px 0 6px;font-weight:600}
 .area h3 .ac{font-family:var(--mono);color:var(--brass);text-transform:none;letter-spacing:0}
+.area h4{font-family:var(--sans);font-size:.8rem;color:var(--muted);margin:12px 0 4px;font-weight:600}
+.area h4 .ac{font-family:var(--mono);color:var(--brass)}
+.guide{color:var(--muted);font-size:.86rem;margin:0 0 8px}
+.dom>.guide{padding:0 16px}
 .row{display:grid;grid-template-columns:auto 1fr auto;gap:10px 12px;align-items:baseline;padding:9px 0;border-top:1px solid var(--line)}
 .row .code{font-family:var(--mono);font-size:.82rem;color:var(--ink);white-space:nowrap}
 .row .nm{font-size:.95rem}
@@ -166,6 +207,7 @@ mark{background:var(--brass-soft);color:var(--brass);border-radius:3px}
 <script>
 const DATA=__DATA__;
 const DOMAINS=__DOMAINS__;
+const GUIDES=__GUIDES__;
 const SEVS=["CRITICAL","HIGH","MEDIUM","LOW","INFO"];
 const state={q:"",doms:new Set(),sevs:new Set()};
 const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;};
@@ -195,12 +237,18 @@ function render(){
     const det=el("details","dom");det.open=(!!state.q||state.doms.size>0);
     const sum=el("summary",null,'<span class="dcode">'+d.code+'</span><span>'+esc(d.name)+'</span><span class="dn">'+rs.length+'</span>');
     det.appendChild(sum);
+    if(d.guide)det.appendChild(el("p","guide",esc(d.guide)));
     const byArea={};rs.forEach(r=>{(byArea[r.area]=byArea[r.area]||[]).push(r);});
     Object.keys(byArea).sort().forEach(area=>{
       const wrap=el("div","area");
       const a=byArea[area][0];
-      wrap.appendChild(el("h3",null,'<span class="ac">'+area+'</span> · '+esc(a.areaName)));
+      wrap.appendChild(el("h3",null,'<span class="ac">'+esc(area)+'</span> · '+esc(a.areaName)));
+      const ag=GUIDES[area];if(ag&&ag.guide)wrap.appendChild(el("p","guide",esc(ag.guide)));
+      let cat=null;
       byArea[area].forEach(r=>{
+        if(r.category&&r.category!==cat){cat=r.category;const cg=GUIDES[cat]||{name:"",guide:""};
+          wrap.appendChild(el("h4",null,'<span class="ac">'+esc(cat)+'</span> · '+esc(cg.name)));
+          if(cg.guide)wrap.appendChild(el("p","guide",esc(cg.guide)));}
         let meta=r.cwe.join(" · ");
         if(r.character==="opportunity")meta+=(meta?' · ':'')+'opportunity';
         if(r.automated_by.length)meta+=(meta?' · ':'')+'auto:'+r.automated_by.join(",");
@@ -238,15 +286,23 @@ def _json_for_script(obj, **dumps_kw):
 
 def build_html(bundle):
     recs = _catalog_data(bundle)
-    domains = [{"code": c, "name": d["name"]} for c, d in bundle["domains"].items()]
+    domains = [{"code": c, "name": d["name"], "guide": _guide(d.get("guide"))}
+               for c, d in bundle["domains"].items()]
     total = len(recs)
     out = HTML_TEMPLATE
     out = out.replace("__VER__", html.escape(bundle["version"]))
     out = out.replace("__TOTAL__", str(total))
     out = out.replace("__NDOM__", str(len(domains)))
     out = out.replace("__LICENSE__", html.escape(bundle.get("license", "")))
-    out = out.replace("__DATA__", _json_for_script(recs, sort_keys=True, separators=(",", ":")))
-    out = out.replace("__DOMAINS__", _json_for_script(domains, separators=(",", ":")))
+    # One pass over the three script blocks, so a catalog string that happens to
+    # contain another placeholder's name is data, never a second substitution.
+    blocks = {
+        "__DATA__": _json_for_script(recs, sort_keys=True, separators=(",", ":")),
+        "__DOMAINS__": _json_for_script(domains, separators=(",", ":")),
+        "__GUIDES__": _json_for_script(_guide_data(bundle), sort_keys=True,
+                                       separators=(",", ":")),
+    }
+    out = re.sub(r"__(?:DATA|DOMAINS|GUIDES)__", lambda m: blocks[m.group(0)], out)
     return out
 
 

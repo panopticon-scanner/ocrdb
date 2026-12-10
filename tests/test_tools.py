@@ -394,7 +394,8 @@ class TestBundleBuild(unittest.TestCase):
                                                  superseded_by="SEC-A1B")
         bundle = build_bundle.build_bundle(docs, "0.0.0-test")
         menus = build_bundle.build_menus(bundle)
-        self.assertNotIn("SEC-A3A ", menus)
+        # no menu entry line; guide lines may still name the code in prose
+        self.assertFalse([ln for ln in menus.splitlines() if ln.startswith("SEC-A3A ")])
 
     def test_build_aborts_on_schema_error(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -1145,3 +1146,130 @@ class TestSeverityRangeAndGuides(unittest.TestCase):
         bundle = build_bundle.build_bundle(_real_docs(), "0.0.0-test")
         for dom in bundle["domains"].values():
             self.assertTrue(dom.get("guide"))
+
+
+class TestGuideFile(unittest.TestCase):
+    """0.7.0: build/ocrdb-<ver>-guide.tsv, the greppable routing hierarchy.
+    Its format is fixed by panopticon's render_guide_tsv (byte-identical)."""
+
+    def _build(self, out):
+        with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+            rc = build_bundle.main(["--version", "0.0.0-test",
+                                    "--domains-dir", os.path.join(ROOT, "domains"),
+                                    "--out", out])
+        self.assertEqual(rc, 0)
+        with open(os.path.join(out, "ocrdb-0.0.0-test-guide.tsv"), "rb") as fh:
+            return fh.read()
+
+    def test_build_writes_one_row_per_domain_area_category_and_code(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            raw = self._build(tmp)
+            bundle = json.load(open(os.path.join(tmp, "ocrdb-0.0.0-test.json")))
+        text = raw.decode("utf-8")
+        self.assertTrue(text.endswith("\n"))
+        self.assertNotIn("\r", text)
+        rows = [line.split("\t") for line in text.splitlines()]
+        expected = {}
+        for dc, dom in bundle["domains"].items():
+            expected[dc] = "domain"
+            for ak, area in dom["areas"].items():
+                expected[f"{dc}-{ak}"] = "area"
+                for ck in area["categories"]:
+                    expected[f"{dc}-{ak}{ck}"] = "category"
+            for code in dom["entries"]:
+                expected[code] = "code"
+        got = {r[0]: r[1] for r in rows}
+        self.assertEqual(len(rows), len(got), "a key appears twice")
+        self.assertEqual(got, expected)
+        self.assertEqual(sum(1 for r in rows if r[1] == "code"), 457)
+        for r in rows:
+            self.assertEqual(len(r), 5 if r[1] == "code" else 4, r[0])
+            for field in r:
+                self.assertEqual(field, " ".join(field.split()), r[0])
+        by_key = {r[0]: r for r in rows}
+        sec = bundle["domains"]["SEC"]
+        self.assertEqual(by_key["SEC"][2:], ["Security", " ".join(sec["guide"].split())])
+        self.assertEqual(by_key["SEC-A1"][3],
+                         " ".join(sec["areas"]["A"]["category_guides"]["1"].split()))
+        self.assertTrue(by_key["SEC-A3A"][3].startswith("CRITICAL ("))
+        self.assertTrue(by_key["SEC-A3A"][4].startswith("see_also: "))
+        # hierarchical order: each code follows its own category row
+        keys = [r[0] for r in rows]
+        self.assertLess(keys.index("SEC-A1"), keys.index("SEC-A1A"))
+        self.assertLess(keys.index("SEC-A1A"), keys.index("SEC-A2"))
+
+    def test_build_is_deterministic(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(self._build(os.path.join(tmp, "a")),
+                             self._build(os.path.join(tmp, "b")))
+
+    def test_embedded_tabs_and_newlines_are_collapsed(self):
+        import build_guide
+        bundle = build_bundle.build_bundle(_real_docs(), "0.0.0-test")
+        sec = bundle["domains"]["SEC"]
+        sec["guide"] = "line one\nline\ttwo\r\n  three"
+        sec["areas"]["A"]["category_guides"]["1"] = "a\tb\nc"
+        sec["entries"]["SEC-A1A"]["name"] = "tab\there"
+        text = build_guide.render_guide_tsv(bundle)
+        for line in text.splitlines():
+            self.assertIn(len(line.split("\t")), (4, 5), line)
+        rows = {line.split("\t")[0]: line.split("\t") for line in text.splitlines()}
+        self.assertEqual(rows["SEC"][3], "line one line two three")
+        self.assertEqual(rows["SEC-A1"][3], "a b c")
+        self.assertEqual(rows["SEC-A1A"][2], "Tab here")
+
+    def test_no_guides_writes_no_guide_file(self):
+        import build_guide
+        bundle = build_bundle.build_bundle(_real_docs(), "0.0.0-test")
+        for dom in bundle["domains"].values():
+            dom.pop("guide", None)
+            for area in dom["areas"].values():
+                area.pop("guide", None)
+                area.pop("category_guides", None)
+        self.assertIsNone(build_guide.render_guide_tsv(bundle))
+
+    def test_guides_appear_in_catalog_and_menus(self):
+        import build_catalog
+        bundle = build_bundle.build_bundle(_real_docs(), "0.0.0-test")
+        md = build_catalog.build_markdown(bundle)
+        menus = build_bundle.build_menus(bundle)
+        for dom in bundle["domains"].values():
+            g = " ".join(dom["guide"].split())
+            self.assertIn(g, md)
+            self.assertIn("Guide: " + g, menus)
+            for area in dom["areas"].values():
+                ag = " ".join(area["guide"].split())
+                self.assertIn(ag, md)
+                self.assertIn("Guide: " + ag, menus)
+                for cg in area["category_guides"].values():
+                    self.assertIn("Guide: " + " ".join(cg.split()), menus)
+        # each guide sits under its own heading
+        sec = bundle["domains"]["SEC"]
+        self.assertIn("**SEC-A1 · command-execution**\n\n"
+                      + " ".join(sec["areas"]["A"]["category_guides"]["1"].split()), md)
+        self.assertIn("### SEC-A1 command-execution\nGuide: ", menus)
+
+    def test_html_carries_guides_and_keeps_script_breakout_escaped(self):
+        import build_catalog
+        payload = "</script><img src=x onerror=alert(1)>"
+        bundle = {
+            "version": "0.0.0-test", "license": "test",
+            "domains": {"SEC": {
+                "name": "security", "guide": "domain " + payload,
+                "areas": {"A": {"name": "injection", "guide": "area " + payload,
+                                "categories": {"1": "cmd"},
+                                "category_guides": {"1": "cat " + payload + " __DATA__"}}},
+                "entries": {"SEC-A1A": {"name": "x-entry", "default_severity": "HIGH"}},
+            }},
+        }
+        out = build_catalog.build_html(bundle)
+        self.assertNotIn("</script><img", out)
+        self.assertEqual(out.count("</script>"), 1)
+        domains = out.split("const DOMAINS=", 1)[1].split(";\nconst GUIDES=", 1)[0]
+        guides = out.split("const GUIDES=", 1)[1].split(";\n", 1)[0]
+        self.assertEqual(json.loads(domains)[0]["guide"], "domain " + payload)
+        self.assertEqual(json.loads(guides), {
+            "SEC-A": {"name": "injection", "guide": "area " + payload},
+            "SEC-A1": {"name": "cmd", "guide": "cat " + payload + " __DATA__"}})
+        data = out.split("const DATA=", 1)[1].split(";\nconst DOMAINS=", 1)[0]
+        self.assertEqual(json.loads(data)[0]["category"], "SEC-A1")

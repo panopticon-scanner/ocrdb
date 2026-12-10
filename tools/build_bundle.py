@@ -8,14 +8,20 @@ Ingest is pinned to the repository's own domains/ (validate.assert_release_
 domains_dir): a --domains-dir resolving anywhere else is refused loudly, so a
 provisional/candidate skeleton can never enter a shipped bundle (§4).
 
-Validates first (schema errors abort the build), then emits three
+Validates first (schema errors abort the build), then emits four
 deterministic artifacts (byte-identical across runs — no timestamps):
 
     build/ocrdb-<ver>.json          full bundle (consumers vendor + pin this)
     build/ocrdb-<ver>.sarif.json    SARIF 2.1.0 toolComponent taxonomy export
     build/ocrdb-<ver>-menus.md      Gate C menu form: one line per entry,
                                     `CODE name (SEV)` under area/category
-                                    headers — what reviewer prompts embed
+                                    headers, each with its guide — what
+                                    reviewer prompts embed
+    build/ocrdb-<ver>-guide.tsv     one TSV row per domain/area/category/code,
+                                    hierarchical key first, with the guide
+                                    text — agents grep it instead of loading
+                                    the catalog (tools/build_guide.py; absent
+                                    for a catalog with no guides, pre-0.7.0)
 
 Severity -> SARIF defaultConfiguration.level: CRITICAL/HIGH -> error,
 MEDIUM -> warning, LOW/INFO -> note.
@@ -26,6 +32,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import build_guide  # noqa: E402
 import validate as validate_mod  # noqa: E402
 
 SARIF_LEVEL = {"CRITICAL": "error", "HIGH": "error", "MEDIUM": "warning",
@@ -86,16 +93,29 @@ def build_sarif(bundle):
     }
 
 
+def _guide_line(text):
+    """A guide as one menu line (whitespace collapsed), or None when absent."""
+    text = " ".join(str(text or "").split())
+    return f"Guide: {text}" if text else None
+
+
 def build_menus(bundle):
     lines = ["# OCRDb menus — Gate C form (generated; do not edit)",
              f"Version: {bundle['version']}", ""]
     for dom_code, dom in bundle["domains"].items():
         lines.append(f"# MENU {dom_code} ({dom['name']})")
+        if g := _guide_line(dom.get("guide")):
+            lines.extend([g, ""])
         for ak in sorted(dom["areas"]):
             a = dom["areas"][ak]
             lines.append(f"## {dom_code}-{ak} {a['name']}")
+            if g := _guide_line(a.get("guide")):
+                lines.append(g)
+            cguides = a.get("category_guides") or {}
             for ck in sorted(a.get("categories") or {}):
                 lines.append(f"### {dom_code}-{ak}{ck} {a['categories'][ck]}")
+                if g := _guide_line(cguides.get(ck)):
+                    lines.append(g)
                 for code, e in dom["entries"].items():
                     if code.startswith(f"{dom_code}-{ak}{ck}") \
                             and e.get("status") == "active":
@@ -150,11 +170,16 @@ def main(argv=None, *, enforce_release_root=True):
         "sarif": os.path.join(args.out, f"ocrdb-{args.version}.sarif.json"),
         "menus": os.path.join(args.out, f"ocrdb-{args.version}-menus.md"),
     }
+    guide = build_guide.render_guide_tsv(bundle)
+    if guide is not None:
+        paths["guide"] = os.path.join(args.out, f"ocrdb-{args.version}-guide.tsv")
     _atomic_write(paths["bundle"],
                   json.dumps(bundle, indent=2, sort_keys=True) + "\n")
     _atomic_write(paths["sarif"],
                   json.dumps(build_sarif(bundle), indent=2, sort_keys=True) + "\n")
     _atomic_write(paths["menus"], build_menus(bundle))
+    if guide is not None:
+        _atomic_write(paths["guide"], guide)
     n = sum(len(d["entries"]) for d in bundle["domains"].values())
     print(f"built {n} entries -> {', '.join(sorted(paths.values()))}")
     return 0
