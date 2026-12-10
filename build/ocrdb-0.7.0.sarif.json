@@ -1,0 +1,4775 @@
+{
+  "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/sarif-schema-2.1.0.json",
+  "runs": [
+    {
+      "results": [],
+      "taxonomies": [
+        {
+          "informationUri": "https://github.com/panopticon-scanner/ocrdb",
+          "name": "OCRDb",
+          "organization": "OCRDb",
+          "shortDescription": {
+            "text": "Open Code Review Database"
+          },
+          "taxa": [
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "ACC-A1A",
+              "name": "icon-only-control-missing-accessible-name",
+              "shortDescription": {
+                "text": "icon only control missing accessible name"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "ACC-A1B",
+              "name": "non-text-content-missing-alternative",
+              "shortDescription": {
+                "text": "non text content missing alternative"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "A toggle, tab, filter, menu trigger, disclosure or navigation item shows its selected, pressed, expanded, checked or current state only visually, with no aria-pressed, aria-selected, aria-expanded, aria-checked, aria-current or native equivalent, so screen-reader users cannot tell the control's state (WCAG 4.1.2 Name, Role, Value)."
+              },
+              "id": "ACC-A2A",
+              "name": "control-state-not-exposed-programmatically",
+              "shortDescription": {
+                "text": "control state not exposed programmatically"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "ARIA or native semantics are present but false: an invalid attribute value, a role that contradicts the control's behaviour, an id reference (aria-labelledby, aria-describedby, aria-controls) that points at a wrong or missing element, the same state set on every member of a group, or an accessible name that no longer matches the action. Assistive technology announces something the element is not or does not do."
+              },
+              "id": "ACC-A2B",
+              "name": "aria-semantics-misrepresent-element",
+              "shortDescription": {
+                "text": "aria semantics misrepresent element"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "ACC-B1A",
+              "name": "non-interactive-element-used-as-control",
+              "shortDescription": {
+                "text": "non interactive element used as control"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "ACC-B1B",
+              "name": "focus-indicator-suppressed",
+              "shortDescription": {
+                "text": "focus indicator suppressed"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "A native or focusable control is taken out of keyboard reach or operation: tabindex=-1 on an operable control, a control shown only on pointer hover, a visually hidden input with no focusable proxy, a pointer-only event handler, or drag-only interaction with no keyboard alternative (WCAG 2.1.1 Keyboard)."
+              },
+              "id": "ACC-B1C",
+              "name": "native-control-not-keyboard-operable",
+              "shortDescription": {
+                "text": "native control not keyboard operable"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "ACC-C1A",
+              "name": "input-missing-programmatic-label",
+              "shortDescription": {
+                "text": "input missing programmatic label"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "ACC-D1A",
+              "name": "dynamic-status-not-announced",
+              "shortDescription": {
+                "text": "dynamic status not announced"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "ACC-E1A",
+              "name": "info-conveyed-by-color-alone",
+              "shortDescription": {
+                "text": "info conveyed by color alone"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "ACC-F1A",
+              "name": "motion-ignores-reduced-motion-preference",
+              "shortDescription": {
+                "text": "motion ignores reduced motion preference"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "AGT-A1A",
+              "name": "indirect-prompt-injection-untrusted-content-in-agent-context",
+              "shortDescription": {
+                "text": "indirect prompt injection untrusted content in agent context"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "AGT-A1B",
+              "name": "untrusted-content-in-agent-context",
+              "shortDescription": {
+                "text": "untrusted content in agent context"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "AGT-B1A",
+              "name": "incomplete-mediation-coverage-gap",
+              "shortDescription": {
+                "text": "incomplete mediation coverage gap"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "AGT-B1B",
+              "name": "missing-approval-gate-for-destructive-action",
+              "shortDescription": {
+                "text": "missing approval gate for destructive action"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "AGT-B1C",
+              "name": "unscoped-write-authority",
+              "shortDescription": {
+                "text": "unscoped write authority"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "AGT-B1D",
+              "name": "overbroad-tool-grant",
+              "shortDescription": {
+                "text": "overbroad tool grant"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "AGT-C1A",
+              "name": "self-asserted-trust-metadata-spoofing",
+              "shortDescription": {
+                "text": "self asserted trust metadata spoofing"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "AGT-C1B",
+              "name": "findings-from-undeclared-source-merged-despite-flagging",
+              "shortDescription": {
+                "text": "findings from undeclared source merged despite flagging"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "AGT-C1C",
+              "name": "unauthenticated-external-data-rebuilds-trust-mapping",
+              "shortDescription": {
+                "text": "unauthenticated external data rebuilds trust mapping"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "AGT-C1D",
+              "name": "unstructured-llm-output-trusted-for-control-decision",
+              "shortDescription": {
+                "text": "unstructured llm output trusted for control decision"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "AGT-D1A",
+              "name": "agent-confabulated-action",
+              "shortDescription": {
+                "text": "agent confabulated action"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "AGT-D1B",
+              "name": "secret-materialized-into-agent-output",
+              "shortDescription": {
+                "text": "secret materialized into agent output"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "AGT-D1C",
+              "name": "single-verifier-unilateral-override-authority",
+              "shortDescription": {
+                "text": "single verifier unilateral override authority"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "AGT-E1A",
+              "name": "unbounded-agent-loop",
+              "shortDescription": {
+                "text": "unbounded agent loop"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "AGT-E1B",
+              "name": "unbounded-tool-call-budget",
+              "shortDescription": {
+                "text": "unbounded tool call budget"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "AGT-F1A",
+              "name": "sensitive-data-sent-to-model-provider",
+              "shortDescription": {
+                "text": "sensitive data sent to model provider"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "ARC-A1A",
+              "name": "fragmented-logic-no-single-owner",
+              "shortDescription": {
+                "text": "fragmented logic no single owner"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "ARC-A1B",
+              "name": "mixed-responsibility-module",
+              "shortDescription": {
+                "text": "mixed responsibility module"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "ARC-A1C",
+              "name": "monolithic-function-mixed-concerns",
+              "shortDescription": {
+                "text": "monolithic function mixed concerns"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "ARC-A2A",
+              "name": "circular-or-load-order-coupling",
+              "shortDescription": {
+                "text": "circular or load order coupling"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "ARC-A2B",
+              "name": "hidden-contract-via-informal-parsing",
+              "shortDescription": {
+                "text": "hidden contract via informal parsing"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "ARC-A2C",
+              "name": "unpackaged-module-resolution-hack",
+              "shortDescription": {
+                "text": "unpackaged module resolution hack"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "ARC-A2D",
+              "name": "leaky-module-interface",
+              "shortDescription": {
+                "text": "leaky module interface"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "ARC-A3A",
+              "name": "duplicated-business-logic-without-shared-module",
+              "shortDescription": {
+                "text": "duplicated business logic without shared module"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "ARC-A3B",
+              "name": "duplicated-configuration-or-mapping-table",
+              "shortDescription": {
+                "text": "duplicated configuration or mapping table"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "ARC-A4A",
+              "name": "adapter-implementation-inconsistency",
+              "shortDescription": {
+                "text": "adapter implementation inconsistency"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "ARC-A4C",
+              "name": "shadow-registry-without-enforced-parity",
+              "shortDescription": {
+                "text": "shadow registry without enforced parity"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "ARC-A4D",
+              "name": "silent-failure-on-unrecognized-extension",
+              "shortDescription": {
+                "text": "silent failure on unrecognized extension"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "ARC-A5A",
+              "name": "non-canonical-constant-duplication",
+              "shortDescription": {
+                "text": "non canonical constant duplication"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "ARC-A5B",
+              "name": "redundant-derived-structure",
+              "shortDescription": {
+                "text": "redundant derived structure"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "ARC-B1A",
+              "name": "missing-dependency-manifest-declarations",
+              "shortDescription": {
+                "text": "missing dependency manifest declarations"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "ARC-B1C",
+              "name": "stale-project-metadata-urls",
+              "shortDescription": {
+                "text": "stale project metadata urls"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "ARC-B1D",
+              "name": "incomplete-build-system-declaration",
+              "shortDescription": {
+                "text": "incomplete build system declaration"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "ARC-B1E",
+              "name": "self-contradictory-lint-configuration",
+              "shortDescription": {
+                "text": "self contradictory lint configuration"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "ARC-B1F",
+              "name": "nonstandard-install-mechanism-bypasses-package-manager",
+              "shortDescription": {
+                "text": "nonstandard install mechanism bypasses package manager"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "ARC-B3A",
+              "name": "divergent-execution-path-across-environments",
+              "shortDescription": {
+                "text": "divergent execution path across environments"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "ARC-B3B",
+              "name": "monolithic-multi-toolchain-image",
+              "shortDescription": {
+                "text": "monolithic multi toolchain image"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "ARC-B3C",
+              "name": "circular-build-dependency",
+              "shortDescription": {
+                "text": "circular build dependency"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "ARC-C1A",
+              "name": "ci-gate-bypasses-domain-verdict-model",
+              "shortDescription": {
+                "text": "ci gate bypasses domain verdict model"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "ARC-C1B",
+              "name": "ci-trigger-path-filter-incomplete",
+              "shortDescription": {
+                "text": "ci trigger path filter incomplete"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "ARC-C1C",
+              "name": "untested-integration-path-in-ci",
+              "shortDescription": {
+                "text": "untested integration path in ci"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "ARC-C1D",
+              "name": "ci-lint-gate-scope-gap",
+              "shortDescription": {
+                "text": "ci lint gate scope gap"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "ARC-C1E",
+              "name": "inconsistent-workflow-permissions-scoping",
+              "shortDescription": {
+                "text": "inconsistent workflow permissions scoping"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "ARC-C1F",
+              "name": "generated-artifact-drift-unverified-in-build",
+              "shortDescription": {
+                "text": "generated artifact drift unverified in build"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "ARC-C2A",
+              "name": "silent-fallback-masks-pipeline-failure",
+              "shortDescription": {
+                "text": "silent fallback masks pipeline failure"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "ARC-C2B",
+              "name": "swallowed-ci-step-failure",
+              "shortDescription": {
+                "text": "swallowed ci step failure"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "ARC-D1A",
+              "name": "lossy-round-trip-between-producer-and-recovery-path",
+              "shortDescription": {
+                "text": "lossy round trip between producer and recovery path"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "ARC-D1B",
+              "name": "report-contract-out-of-sync-with-schema",
+              "shortDescription": {
+                "text": "report contract out of sync with schema"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "ARC-D1C",
+              "name": "fingerprint-identity-instability",
+              "shortDescription": {
+                "text": "fingerprint identity instability"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "ARC-D1D",
+              "name": "id-format-schema-mismatch",
+              "shortDescription": {
+                "text": "id format schema mismatch"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "ARC-D1E",
+              "name": "redundant-independent-derivation-of-shared-fact",
+              "shortDescription": {
+                "text": "redundant independent derivation of shared fact"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "ARC-D1F",
+              "name": "unversioned-inter-phase-data-contract",
+              "shortDescription": {
+                "text": "unversioned inter phase data contract"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "ARC-D2A",
+              "name": "cli-interface-contract-drift",
+              "shortDescription": {
+                "text": "cli interface contract drift"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "ARC-D2B",
+              "name": "inconsistent-handling-of-equivalent-edge-case-inputs",
+              "shortDescription": {
+                "text": "inconsistent handling of equivalent edge case inputs"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "ARC-D2C",
+              "name": "missing-coordination-contract-between-agents",
+              "shortDescription": {
+                "text": "missing coordination contract between agents"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "ARC-D2D",
+              "name": "orphaned-schema-field-never-populated",
+              "shortDescription": {
+                "text": "orphaned schema field never populated"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "ARC-D2E",
+              "name": "required-field-never-emitted-by-producer",
+              "shortDescription": {
+                "text": "required field never emitted by producer"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "ARC-D2F",
+              "name": "undefined-or-ambiguous-spec-terminology",
+              "shortDescription": {
+                "text": "undefined or ambiguous spec terminology"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "ARC-D3A",
+              "name": "missing-referenced-file",
+              "shortDescription": {
+                "text": "missing referenced file"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "ARC-D3B",
+              "name": "documented-artifact-not-present-in-repo",
+              "shortDescription": {
+                "text": "documented artifact not present in repo"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "ARC-E1A",
+              "name": "hardcoded-absolute-path-in-source",
+              "shortDescription": {
+                "text": "hardcoded absolute path in source"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "ARC-E1B",
+              "name": "hardcoded-environment-specific-artifact-path",
+              "shortDescription": {
+                "text": "hardcoded environment specific artifact path"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "ARC-E1C",
+              "name": "hardcoded-identifier-scattered-across-modules",
+              "shortDescription": {
+                "text": "hardcoded identifier scattered across modules"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "ARC-E2A",
+              "name": "durable-state-in-ephemeral-scratch-location",
+              "shortDescription": {
+                "text": "durable state in ephemeral scratch location"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "ARC-E2B",
+              "name": "global-scope-write-conflicts-with-project-scoped-model",
+              "shortDescription": {
+                "text": "global scope write conflicts with project scoped model"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "ARC-E2C",
+              "name": "implicit-runtime-contract-unenforced",
+              "shortDescription": {
+                "text": "implicit runtime contract unenforced"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "ARC-E2D",
+              "name": "implicit-config-discovery-action-at-a-distance",
+              "shortDescription": {
+                "text": "implicit config discovery action at a distance"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "ARC-E3A",
+              "name": "orthogonal-config-axes-increase-complexity",
+              "shortDescription": {
+                "text": "orthogonal config axes increase complexity"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "ARC-E3B",
+              "name": "asymmetric-domain-coverage-across-artifacts",
+              "shortDescription": {
+                "text": "asymmetric domain coverage across artifacts"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "ARC-E3C",
+              "name": "cross-host-config-parity-gap",
+              "shortDescription": {
+                "text": "cross host config parity gap"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "ARC-F1A",
+              "name": "enforcement-relies-on-stale-flag-not-live-verification",
+              "shortDescription": {
+                "text": "enforcement relies on stale flag not live verification"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "ARC-F1B",
+              "name": "audit-accounting-excludes-in-scope-actors",
+              "shortDescription": {
+                "text": "audit accounting excludes in scope actors"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "ARC-F1C",
+              "name": "inconsistent-authorization-gate-across-sibling-scripts",
+              "shortDescription": {
+                "text": "inconsistent authorization gate across sibling scripts"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "ARC-F1D",
+              "name": "partial-batch-operation-lacks-failure-recovery-path",
+              "shortDescription": {
+                "text": "partial batch operation lacks failure recovery path"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "ARC-F1E",
+              "name": "policy-or-verdict-not-enforced-by-code",
+              "shortDescription": {
+                "text": "policy or verdict not enforced by code"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "ARC-F2A",
+              "name": "compensating-control-has-scope-blind-spot",
+              "shortDescription": {
+                "text": "compensating control has scope blind spot"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "ARC-F2B",
+              "name": "enforcement-hook-cannot-scope-to-individual-actor",
+              "shortDescription": {
+                "text": "enforcement hook cannot scope to individual actor"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "ARC-F2C",
+              "name": "security-control-assumes-undocumented-input-shape",
+              "shortDescription": {
+                "text": "security control assumes undocumented input shape"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "ARC-F2D",
+              "name": "component-fails-open-on-malformed-input",
+              "shortDescription": {
+                "text": "component fails open on malformed input"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "ARC-F2E",
+              "name": "security-control-fails-open-on-misconfiguration",
+              "shortDescription": {
+                "text": "security control fails open on misconfiguration"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "ARC-F2G",
+              "name": "overbroad-exception-handling-masks-errors",
+              "shortDescription": {
+                "text": "overbroad exception handling masks errors"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "ARC-G1A",
+              "name": "contributor-instructions-diverge-from-ci",
+              "shortDescription": {
+                "text": "contributor instructions diverge from ci"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "ARC-G1B",
+              "name": "divergent-duplicate-source-of-truth",
+              "shortDescription": {
+                "text": "divergent duplicate source of truth"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "ARC-G1C",
+              "name": "reference-documentation-incomplete",
+              "shortDescription": {
+                "text": "reference documentation incomplete"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "ARC-G2A",
+              "name": "superseded-doc-without-deprecation-marker",
+              "shortDescription": {
+                "text": "superseded doc without deprecation marker"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "ARC-G2B",
+              "name": "design-doc-drifts-from-delivered-scope",
+              "shortDescription": {
+                "text": "design doc drifts from delivered scope"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "ARC-G3B",
+              "name": "tracked-file-violates-own-gitignore-rule",
+              "shortDescription": {
+                "text": "tracked file violates own gitignore rule"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "COD-A1A",
+              "name": "unclosed-file-handle-leak",
+              "shortDescription": {
+                "text": "unclosed file handle leak"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "A heap allocation or owned native object (a buffer, struct, image, converter, argv array, native handle wrapper) is not freed on an early return, a throw or an error branch, or its owning pointer is overwritten before release, so each pass through that path leaks it."
+              },
+              "id": "COD-A1C",
+              "name": "heap-or-native-allocation-leaked",
+              "shortDescription": {
+                "text": "heap or native allocation leaked"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "A pointer, reference, iterator, view or captured raw handle is used after the object it refers to has been freed, destroyed or moved: a queued callback holding a freed object, a pointer into a destroyed temporary, a buffer released while still in use. The result is memory corruption, a crash, or reading another object's data."
+              },
+              "id": "COD-A1D",
+              "name": "use-after-free-or-dangling-reference",
+              "shortDescription": {
+                "text": "use after free or dangling reference"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "A paired operation or a temporary change to shared state (enter and leave a context, push and pop, trap and untrap a signal, set and clear a suppression flag, take and return pool capacity, save and restore a setting) is not balanced on every path: an early return or exception skips the closing half with no finally, defer, guard object or trap, so the altered state leaks into later callers."
+              },
+              "id": "COD-A1E",
+              "name": "paired-acquire-release-unbalanced-on-some-path",
+              "shortDescription": {
+                "text": "paired acquire release unbalanced on some path"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "COD-A2A",
+              "name": "unbounded-buffer-write",
+              "shortDescription": {
+                "text": "unbounded buffer write"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "COD-A2B",
+              "name": "off-by-one-argument-index-error",
+              "shortDescription": {
+                "text": "off by one argument index error"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "COD-A2C",
+              "name": "unchecked-index-or-empty-sequence-access",
+              "shortDescription": {
+                "text": "unchecked index or empty sequence access"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "An index or position computed against one sequence or ordering (reversed, filtered, sorted, flattened, re-keyed) is used to address a different sequence, so elements are misaligned and the wrong item is read, paired, updated or removed."
+              },
+              "id": "COD-A2D",
+              "name": "index-applied-to-different-sequence",
+              "shortDescription": {
+                "text": "index applied to different sequence"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "COD-B1A",
+              "name": "fail-open-on-missing-or-corrupt-config",
+              "shortDescription": {
+                "text": "fail open on missing or corrupt config"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "COD-B1C",
+              "name": "overly-broad-permission-scope-in-shared-guard",
+              "shortDescription": {
+                "text": "overly broad permission scope in shared guard"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "COD-B2A",
+              "name": "unguarded-null-crashes-downstream",
+              "shortDescription": {
+                "text": "unguarded null crashes downstream"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "COD-B2B",
+              "name": "error-message-misattributes-root-cause",
+              "shortDescription": {
+                "text": "error message misattributes root cause"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "COD-B2C",
+              "name": "missing-error-handling-around-auxiliary-load",
+              "shortDescription": {
+                "text": "missing error handling around auxiliary load"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "COD-B2D",
+              "name": "result-not-revalidated-after-transform",
+              "shortDescription": {
+                "text": "result not revalidated after transform"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "COD-B2E",
+              "name": "silent-truncation-without-warning",
+              "shortDescription": {
+                "text": "silent truncation without warning"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "COD-B2F",
+              "name": "unguarded-web-storage-access",
+              "shortDescription": {
+                "text": "unguarded web storage access"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "A change made to an in-memory object never reaches the store: save() is omitted, an unsaved form result is never saved, built SQL is never executed, or the changed field is left out of a bulk update. The operation still reports success, so the caller believes the change took effect."
+              },
+              "id": "COD-B2G",
+              "name": "in-memory-change-never-persisted",
+              "shortDescription": {
+                "text": "in memory change never persisted"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "COD-C1A",
+              "name": "analyzer-confidence-conflated-with-severity",
+              "shortDescription": {
+                "text": "analyzer confidence conflated with severity"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "COD-C1B",
+              "name": "severity-hardcoded-ignoring-tool-value",
+              "shortDescription": {
+                "text": "severity hardcoded ignoring tool value"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "COD-C2A",
+              "name": "incorrect-source-file-selection-heuristic",
+              "shortDescription": {
+                "text": "incorrect source file selection heuristic"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "COD-C2B",
+              "name": "instance-state-not-propagated-through-lifecycle",
+              "shortDescription": {
+                "text": "instance state not propagated through lifecycle"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "COD-C2C",
+              "name": "regex-rejects-valid-input-variant",
+              "shortDescription": {
+                "text": "regex rejects valid input variant"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "COD-C2D",
+              "name": "unnormalized-identifier-causes-lookup-mismatch",
+              "shortDescription": {
+                "text": "unnormalized identifier causes lookup mismatch"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "A regex, glob or LIKE pattern is built wrongly: anchors are missing, a metacharacter is unescaped or escaped twice, a character class has an unintended range, or a quantifier or group is misplaced. The pattern matches inputs its author did not intend, or misses ones the author did."
+              },
+              "id": "COD-C2E",
+              "name": "match-pattern-metacharacters-or-anchors-mishandled",
+              "shortDescription": {
+                "text": "match pattern metacharacters or anchors mishandled"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "Membership, containment or matching is decided by a raw string prefix, suffix, substring or strncmp with no separator boundary or canonicalisation, so sibling or variant values (/data/photos2 for /data/photos, org.examplex for org.example) are accepted as matches."
+              },
+              "id": "COD-C2F",
+              "name": "prefix-or-substring-match-without-boundary",
+              "shortDescription": {
+                "text": "prefix or substring match without boundary"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "A query, aggregate, bulk write, join, cache lookup or iteration selects records without a required scope or correlating predicate (the parent, company, status, batch, owner or join key), so out-of-scope or mismatched records are read, counted or modified."
+              },
+              "id": "COD-C2G",
+              "name": "selection-missing-scope-or-join-predicate",
+              "shortDescription": {
+                "text": "selection missing scope or join predicate"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "COD-C3A",
+              "name": "required-output-field-missing-or-empty",
+              "shortDescription": {
+                "text": "required output field missing or empty"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "COD-C3B",
+              "name": "incomplete-lookup-catalog-silent-fallback-gap",
+              "shortDescription": {
+                "text": "incomplete lookup catalog silent fallback gap"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "COD-C3C",
+              "name": "nonstandard-key-silently-dropped-downstream",
+              "shortDescription": {
+                "text": "nonstandard key silently dropped downstream"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "Text in a second language embedded in code or configuration (SQL, CSS, a CSP or header value, JSON or YAML, a template tag, a shell test, a version or requirement marker) has a syntax error, so its interpreter rejects it, parses it differently, or silently ignores the broken part."
+              },
+              "id": "COD-C4A",
+              "name": "malformed-embedded-language-literal",
+              "shortDescription": {
+                "text": "malformed embedded language literal"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "A literal reference to a named thing (a field or parameter key, selector, element id, flag, attribute, enum or mode string, command name) is misspelled or names the wrong namespace, so it matches nothing and the dependent behaviour silently does not happen or falls back to a default."
+              },
+              "id": "COD-C4B",
+              "name": "misspelled-reference-resolves-to-nothing",
+              "shortDescription": {
+                "text": "misspelled reference resolves to nothing"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "One identifier or literal key is defined more than once, with different contents, in one registry, data file, mapping literal, enum-id space or route table, so which definition takes effect depends on load order, parse order or last-wins semantics, and one intended definition silently disappears."
+              },
+              "id": "COD-C4C",
+              "name": "duplicate-key-with-conflicting-definitions",
+              "shortDescription": {
+                "text": "duplicate key with conflicting definitions"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "An empty, absent or null restriction value (a filter, allow-list, role set, id list, calendar) is given the wrong meaning: empty is treated as everything where it should mean nothing, or the reverse, so a query, guard or delete applies to all records or to none."
+              },
+              "id": "COD-C5A",
+              "name": "empty-restriction-wrong-semantics",
+              "shortDescription": {
+                "text": "empty restriction wrong semantics"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "A check confuses whether a value is present with what the value is: a legitimate falsy value (0, an empty string, an empty list, false, an explicit clear) is treated as absent and dropped or defaulted, or a presence test (key in, IsSet, non-empty) stands in for the value, so an explicit false acts as true."
+              },
+              "id": "COD-C5B",
+              "name": "presence-conflated-with-truthiness",
+              "shortDescription": {
+                "text": "presence conflated with truthiness"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "A form load, setup step or partial update writes a default or cleared value over a value the user saved: an omitted field treated as explicit false or empty, or an unconditional reset on open, remount or restart, so saved settings are silently lost."
+              },
+              "id": "COD-C5C",
+              "name": "stored-value-overwritten-by-default",
+              "shortDescription": {
+                "text": "stored value overwritten by default"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "COD-D1A",
+              "name": "schema-enum-incomplete-vs-actual-values",
+              "shortDescription": {
+                "text": "schema enum incomplete vs actual values"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "COD-D1B",
+              "name": "schema-pattern-stricter-than-producer-output",
+              "shortDescription": {
+                "text": "schema pattern stricter than producer output"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "COD-D1C",
+              "name": "inconsistent-record-shape-across-array",
+              "shortDescription": {
+                "text": "inconsistent record shape across array"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "COD-D1D",
+              "name": "schema-omits-documented-required-fields",
+              "shortDescription": {
+                "text": "schema omits documented required fields"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "COD-D2B",
+              "name": "documented-feature-or-flag-not-implemented",
+              "shortDescription": {
+                "text": "documented feature or flag not implemented"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "COD-D2C",
+              "name": "self-contradicting-specification-documents",
+              "shortDescription": {
+                "text": "self contradicting specification documents"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "COD-D2D",
+              "name": "implemented-capability-missing-from-docs",
+              "shortDescription": {
+                "text": "implemented capability missing from docs"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "COD-D3A",
+              "name": "external-api-invoked-with-wrong-parameter-shape",
+              "shortDescription": {
+                "text": "external api invoked with wrong parameter shape"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "COD-D3B",
+              "name": "adapter-violates-declared-protocol-interface",
+              "shortDescription": {
+                "text": "adapter violates declared protocol interface"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "COD-D3C",
+              "name": "inconsistent-field-type-across-boundary",
+              "shortDescription": {
+                "text": "inconsistent field type across boundary"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "Product code references an identifier, import, attribute or method that is not bound on that path (never defined, defined only under a build flag or platform, never imported, removed in a refactor), so when the path runs it raises NameError, ReferenceError or AttributeError, fails to compile in that configuration, or silently binds to an unintended global."
+              },
+              "id": "COD-D3D",
+              "name": "unbound-name-or-member-reference",
+              "shortDescription": {
+                "text": "unbound name or member reference"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "A call site passes arguments of the wrong type, count or keyword to a function, method or operator defined in the same codebase (an unknown keyword argument, an id where a record is expected, an enum narrowed to a bool), so the call raises or silently coerces."
+              },
+              "id": "COD-D3E",
+              "name": "call-site-type-or-arity-mismatch",
+              "shortDescription": {
+                "text": "call site type or arity mismatch"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "Code misreads what a library, ORM or language API returns or does, so it acts on a value that does not mean what it assumes: an (object, created) tuple used as the object, removed items used as the remainder, ascending results read as newest-first, an unsigned sentinel compared with -1."
+              },
+              "id": "COD-D3F",
+              "name": "library-return-contract-misread",
+              "shortDescription": {
+                "text": "library return contract misread"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "An equality, hash or comparison implementation breaks its language contract: equality decided by hash code, equal objects with different hashes, a comparator that never returns 0 or is not a strict weak ordering, or multiset equality that ignores multiplicity, so sorts, sets, maps and lookups misbehave or crash."
+              },
+              "id": "COD-D3G",
+              "name": "inconsistent-equality-hash-or-ordering-contract",
+              "shortDescription": {
+                "text": "inconsistent equality hash or ordering contract"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "A function, endpoint, CLI flag or settings option accepts and parses a parameter, but the path that runs never reads or applies it, or drops it when mapping the request, so the caller's choice silently has no effect."
+              },
+              "id": "COD-D4A",
+              "name": "accepted-parameter-or-option-never-applied",
+              "shortDescription": {
+                "text": "accepted parameter or option never applied"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "fullDescription": {
+                "text": "A function changes an object or collection it does not own (an argument, a shared or memoized value, an alias of instance state, a store's previous state), so later calls or other consumers see contaminated data, or an unchanged identity where a new one was expected."
+              },
+              "id": "COD-D4B",
+              "name": "caller-owned-value-mutated-in-place",
+              "shortDescription": {
+                "text": "caller owned value mutated in place"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "COD-E1A",
+              "name": "dedup-logic-drops-entry-sharing-coarse-key",
+              "shortDescription": {
+                "text": "dedup logic drops entry sharing coarse key"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "COD-E1B",
+              "name": "loop-exits-before-exhausting-valid-entries",
+              "shortDescription": {
+                "text": "loop exits before exhausting valid entries"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "A loop, recursion or retry outside an AI agent loop has no guaranteed progress or exit (a step of zero, a cursor never advanced, a cycle in the traversed structure, no break after success), so for some reachable input it never terminates and hangs the caller."
+              },
+              "id": "COD-E1C",
+              "name": "loop-without-progress-or-termination-bound",
+              "shortDescription": {
+                "text": "loop without progress or termination bound"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "Logic that should account for every element of a collection looks at only one (the first item, index 0, one operand of a merge, the outer delimiters), so the other elements are ignored, merged wrongly or left unvalidated."
+              },
+              "id": "COD-E1D",
+              "name": "only-one-element-of-collection-considered",
+              "shortDescription": {
+                "text": "only one element of collection considered"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "State that should start fresh for each iteration, sibling or call (a depth counter, a static flag, a reused buffer or result struct, a running total) is set up once outside the loop or mutated in place and never reset, so values from earlier iterations leak into later ones."
+              },
+              "id": "COD-E1E",
+              "name": "loop-carried-state-not-reset",
+              "shortDescription": {
+                "text": "loop carried state not reset"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "A container is modified while it is being iterated, an iterator is used after an insert or erase invalidated it, or a loop bound is re-read from a collection the loop is growing, so elements are skipped or repeated, iteration raises, or behaviour is undefined."
+              },
+              "id": "COD-E1F",
+              "name": "collection-mutated-during-iteration",
+              "shortDescription": {
+                "text": "collection mutated during iteration"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "COD-E2A",
+              "name": "unreachable-code-due-to-guard-placed-before-definition",
+              "shortDescription": {
+                "text": "unreachable code due to guard placed before definition"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "COD-E2B",
+              "name": "path-resolved-against-wrong-base-directory",
+              "shortDescription": {
+                "text": "path resolved against wrong base directory"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "Two dependent sequential steps run in the wrong order: a read, check, copy or use happens before the assignment, override, creation, start or cancellation it depends on, so the early step sees state that is not ready or is stale."
+              },
+              "id": "COD-E2C",
+              "name": "step-runs-before-prerequisite",
+              "shortDescription": {
+                "text": "step runs before prerequisite"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "A local or member variable is assigned only on some control-flow or constructor paths, or an inner declaration shadows the outer one, and another path reads it first, giving UnboundLocalError, undefined, an indeterminate C or C++ value, or a stale outer value."
+              },
+              "id": "COD-E2D",
+              "name": "variable-read-before-initialization",
+              "shortDescription": {
+                "text": "variable read before initialization"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "A page window (offset and limit, skip and take, a slice, a count cap) is applied at the wrong point in a read pipeline: before the filter or sort that decides which rows belong on the page, with a sort direction that makes the limit keep the wrong end, or to a query it was not meant for, such as per-parent single-row lookups. Pages hold the wrong rows or miss matching ones, and nothing signals it."
+              },
+              "id": "COD-E2E",
+              "name": "pagination-window-applied-at-wrong-stage",
+              "shortDescription": {
+                "text": "pagination window applied at wrong stage"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "Required work sits behind a condition that does not govern it: an over-narrow guard or early return, a block nested under an unrelated condition, or an elif that makes independent requirements mutually exclusive, so valid inputs skip work they still need."
+              },
+              "id": "COD-E3A",
+              "name": "guard-condition-skips-required-work",
+              "shortDescription": {
+                "text": "guard condition skips required work"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "A branch set (an if/elif chain, CASE/WHEN, match or switch, platform conditionals) does not partition its input domain: a missing default or ELSE, an exact-equality test on a range, or a value absent from every arm leaves some inputs with no handling or a null result."
+              },
+              "id": "COD-E3B",
+              "name": "case-analysis-leaves-inputs-unhandled",
+              "shortDescription": {
+                "text": "case analysis leaves inputs unhandled"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "A count, amount or side effect is applied twice for one logical event, or its reversal (a decrement, a subtraction on overwrite, a refund on cancel) is missing, so accounting drifts or the action happens more than once in a single pass."
+              },
+              "id": "COD-E4A",
+              "name": "effect-applied-twice-or-without-matching-reversal",
+              "shortDescription": {
+                "text": "effect applied twice or without matching reversal"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "A loop or a run of assignments writes a result, status, filter or accumulator with plain assignment where earlier values should be merged, ANDed or appended, so only the last write survives and earlier contributions are silently lost."
+              },
+              "id": "COD-E4B",
+              "name": "accumulator-overwritten-instead-of-combined",
+              "shortDescription": {
+                "text": "accumulator overwritten instead of combined"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "A key built from record data for storage, lookup, caching or rendering (a coarse timestamp, a lossy or lowercased transform, display text, a non-unique field, values joined with no delimiter) can be equal for distinct records, which then collide, overwrite each other, read each other's data, or fail on insert."
+              },
+              "id": "COD-E4C",
+              "name": "derived-key-not-unique-across-distinct-records",
+              "shortDescription": {
+                "text": "derived key not unique across distinct records"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "COD-F1A",
+              "name": "atomicity-violation-compound-operation",
+              "shortDescription": {
+                "text": "atomicity violation compound operation"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "COD-F1B",
+              "name": "check-then-act-race",
+              "shortDescription": {
+                "text": "check then act race"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "COD-F1C",
+              "name": "shared-mutable-state-without-synchronization",
+              "shortDescription": {
+                "text": "shared mutable state without synchronization"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "COD-F2A",
+              "name": "deadlock-lock-ordering",
+              "shortDescription": {
+                "text": "deadlock lock ordering"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "COD-F2B",
+              "name": "blocking-call-in-async-context",
+              "shortDescription": {
+                "text": "blocking call in async context"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "COD-F2C",
+              "name": "unbounded-collection-rendered-in-one-pass",
+              "shortDescription": {
+                "text": "unbounded collection rendered in one pass"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "A producer blocks forever on a bounded channel, queue or pipe, or a reader drains one stream while another fills (a send with no cancellation path, a record larger than the buffer, stdout read to the end before stderr), so progress or shutdown deadlocks."
+              },
+              "id": "COD-F2D",
+              "name": "blocked-send-or-undrained-pipe-stall",
+              "shortDescription": {
+                "text": "blocked send or undrained pipe stall"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "COD-F3A",
+              "name": "stale-cache-read-without-invalidation",
+              "shortDescription": {
+                "text": "stale cache read without invalidation"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "COD-F3B",
+              "name": "thread-unsafe-lazy-initialization",
+              "shortDescription": {
+                "text": "thread unsafe lazy initialization"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "COD-F3C",
+              "name": "unawaited-async-result",
+              "shortDescription": {
+                "text": "unawaited async result"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "COD-F3D",
+              "name": "unsafe-signal-handler",
+              "shortDescription": {
+                "text": "unsafe signal handler"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "COD-F3E",
+              "name": "async-action-without-in-flight-guard",
+              "shortDescription": {
+                "text": "async action without in flight guard"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "A promise, future, continuation, callback, plugin call, HTTP request or queued job is dropped on some path (cancel, failure, an unhandled method, a queue handled by another instance) and never resolved, rejected or answered, so its waiter hangs until a timeout or forever."
+              },
+              "id": "COD-F3F",
+              "name": "pending-request-never-settled",
+              "shortDescription": {
+                "text": "pending request never settled"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "COD-G1A",
+              "name": "dst-unsafe-time-arithmetic",
+              "shortDescription": {
+                "text": "dst unsafe time arithmetic"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "COD-G1B",
+              "name": "epoch-unit-confusion-ms-vs-s",
+              "shortDescription": {
+                "text": "epoch unit confusion ms vs s"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "COD-G1C",
+              "name": "naive-aware-datetime-mixing",
+              "shortDescription": {
+                "text": "naive aware datetime mixing"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "COD-G1D",
+              "name": "wall-clock-used-for-elapsed-time",
+              "shortDescription": {
+                "text": "wall clock used for elapsed time"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "A date or period boundary is compared at the wrong granularity or with an inconsistent edge: a date-only upper bound against timestamps, today's midnight instead of now, an input time of day kept in a period start, so records at the end of the range are excluded or expired items pass."
+              },
+              "id": "COD-G1E",
+              "name": "date-range-bound-at-wrong-granularity",
+              "shortDescription": {
+                "text": "date range bound at wrong granularity"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "COD-G2A",
+              "name": "monetary-value-in-float",
+              "shortDescription": {
+                "text": "monetary value in float"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "COD-G2B",
+              "name": "integer-overflow-or-truncation",
+              "shortDescription": {
+                "text": "integer overflow or truncation"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "COD-G2C",
+              "name": "precision-loss-in-numeric-conversion",
+              "shortDescription": {
+                "text": "precision loss in numeric conversion"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "COD-G2D",
+              "name": "float-equality-comparison",
+              "shortDescription": {
+                "text": "float equality comparison"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "A division or modulo uses a divisor that can be zero, unchecked or behind a guard that lets zero through (an equality test, an empty count), so the result is a crash, a NaN, or an infinity that spreads into later values."
+              },
+              "id": "COD-G2E",
+              "name": "unguarded-division-by-zero",
+              "shortDescription": {
+                "text": "unguarded division by zero"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "COD-G3A",
+              "name": "bytes-string-conflation",
+              "shortDescription": {
+                "text": "bytes string conflation"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "COD-G3B",
+              "name": "default-encoding-assumption",
+              "shortDescription": {
+                "text": "default encoding assumption"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "COD-G3C",
+              "name": "unit-confusion-in-quantity",
+              "shortDescription": {
+                "text": "unit confusion in quantity"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "COD-G3D",
+              "name": "unicode-normalization-mismatch",
+              "shortDescription": {
+                "text": "unicode normalization mismatch"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "Code reads, writes, passes or calls a valid but wrong variable, field, key, callee, offset or literal where a sibling was intended: a copy-paste slip, swapped arguments, a constant where a parameter belongs, or configuration or data that names the wrong sibling value. The result is wrong and no error is raised."
+              },
+              "id": "COD-H1A",
+              "name": "wrong-operand-or-argument-used",
+              "shortDescription": {
+                "text": "wrong operand or argument used"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "Code computes a transformed value (the return of a non-mutating call, a sanitized, resolved, normalized or parsed copy) and then drops it, so the untransformed original goes on to be used."
+              },
+              "id": "COD-H1B",
+              "name": "computed-result-discarded-original-used",
+              "shortDescription": {
+                "text": "computed result discarded original used"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "A condition, comparison, boolean return, sort direction, min or max choice, or arithmetic sign is reversed, or the wrong logical operator is used (AND for OR, bitwise for logical, a double negation), so the opposite branch, set or direction applies."
+              },
+              "id": "COD-H2A",
+              "name": "inverted-condition-or-operator",
+              "shortDescription": {
+                "text": "inverted condition or operator"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "A branch condition can only ever take one value, so one branch is dead and the other always runs: identical or contradictory operands, a type test on the wrong object, a function reference tested instead of called, or a comparison between incompatible kinds or against a value that never occurs."
+              },
+              "id": "COD-H2B",
+              "name": "constant-or-contradictory-condition",
+              "shortDescription": {
+                "text": "constant or contradictory condition"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "Operator precedence or grouping differs from what the author meant, so the expression computes a different value or predicate: == binding tighter than &, a ternary absorbing a concatenation, Python and/or applied to query-builder expressions, an ungrouped OR in a query builder."
+              },
+              "id": "COD-H2C",
+              "name": "operator-precedence-changes-result",
+              "shortDescription": {
+                "text": "operator precedence changes result"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "DAT-A1A",
+              "name": "inappropriate-type-for-domain",
+              "shortDescription": {
+                "text": "inappropriate type for domain"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "DAT-A1B",
+              "name": "missing-constraint-for-invariant",
+              "shortDescription": {
+                "text": "missing constraint for invariant"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "DAT-A1C",
+              "name": "missing-foreign-key-relationship",
+              "shortDescription": {
+                "text": "missing foreign key relationship"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "DAT-A1D",
+              "name": "nullable-column-ambiguous-semantics",
+              "shortDescription": {
+                "text": "nullable column ambiguous semantics"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "DAT-B1A",
+              "name": "destructive-migration-without-backfill",
+              "shortDescription": {
+                "text": "destructive migration without backfill"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "DAT-B1B",
+              "name": "table-lock-heavy-migration",
+              "shortDescription": {
+                "text": "table lock heavy migration"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "DAT-B1C",
+              "name": "irreversible-migration-no-rollback",
+              "shortDescription": {
+                "text": "irreversible migration no rollback"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "DAT-B1D",
+              "name": "non-idempotent-migration",
+              "shortDescription": {
+                "text": "non idempotent migration"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "DAT-B1E",
+              "name": "no-op-or-disabled-migration",
+              "shortDescription": {
+                "text": "no op or disabled migration"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "DAT-B1F",
+              "name": "migration-error-swallowed-marked-applied",
+              "shortDescription": {
+                "text": "migration error swallowed marked applied"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "DAT-C1A",
+              "name": "missing-index-for-hot-query",
+              "shortDescription": {
+                "text": "missing index for hot query"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "DAT-C1B",
+              "name": "n-plus-one-query",
+              "shortDescription": {
+                "text": "n plus one query"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "DAT-C1C",
+              "name": "unbounded-result-set",
+              "shortDescription": {
+                "text": "unbounded result set"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "DAT-C1D",
+              "name": "select-star-in-production-path",
+              "shortDescription": {
+                "text": "select star in production path"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "DAT-D1A",
+              "name": "isolation-level-mismatch",
+              "shortDescription": {
+                "text": "isolation level mismatch"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "DAT-D1B",
+              "name": "missing-transaction-boundary",
+              "shortDescription": {
+                "text": "missing transaction boundary"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "DAT-D1C",
+              "name": "read-modify-write-race",
+              "shortDescription": {
+                "text": "read modify write race"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "DAT-D1D",
+              "name": "long-running-transaction",
+              "shortDescription": {
+                "text": "long running transaction"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "DAT-E1A",
+              "name": "code-schema-drift-without-migration",
+              "shortDescription": {
+                "text": "code schema drift without migration"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "DAT-E1B",
+              "name": "orphaned-rows-on-delete",
+              "shortDescription": {
+                "text": "orphaned rows on delete"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "DAT-E1C",
+              "name": "soft-delete-inconsistency",
+              "shortDescription": {
+                "text": "soft delete inconsistency"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "DAT-E1D",
+              "name": "mirror-source-divergence",
+              "shortDescription": {
+                "text": "mirror source divergence"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "DAT-F1A",
+              "name": "destructive-rewrite-without-backup",
+              "shortDescription": {
+                "text": "destructive rewrite without backup"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "DAT-F1B",
+              "name": "non-atomic-file-write",
+              "shortDescription": {
+                "text": "non atomic file write"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "DAT-F1C",
+              "name": "lost-update-on-unsynchronized-file",
+              "shortDescription": {
+                "text": "lost update on unsynchronized file"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "DAT-F2A",
+              "name": "unversioned-persisted-format",
+              "shortDescription": {
+                "text": "unversioned persisted format"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "DAT-F2B",
+              "name": "unbounded-persisted-file-read",
+              "shortDescription": {
+                "text": "unbounded persisted file read"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "LNG-A1A",
+              "name": "hardcoded-user-facing-string",
+              "shortDescription": {
+                "text": "hardcoded user facing string"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "LNG-A1B",
+              "name": "string-assembled-outside-i18n",
+              "shortDescription": {
+                "text": "string assembled outside i18n"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "LNG-B1A",
+              "name": "locale-unaware-number-date-format",
+              "shortDescription": {
+                "text": "locale unaware number date format"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "LNG-B1B",
+              "name": "naive-pluralization",
+              "shortDescription": {
+                "text": "naive pluralization"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "LNG-C1A",
+              "name": "translation-assembled-by-concatenation",
+              "shortDescription": {
+                "text": "translation assembled by concatenation"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "LNG-D1A",
+              "name": "translation-key-drift-or-missing-fallback",
+              "shortDescription": {
+                "text": "translation key drift or missing fallback"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "fullDescription": {
+                "text": "A translated catalog value does not keep the machine-significant structure of its source: placeholders are renamed, translated, dropped or added; markup, URLs or escapes are corrupted; or ICU or plural syntax is malformed. The value renders unsubstituted or broken, or fails to format."
+              },
+              "id": "LNG-D2A",
+              "name": "translation-value-breaks-source-structure",
+              "shortDescription": {
+                "text": "translation value breaks source structure"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "LNG-E1A",
+              "name": "byte-vs-codepoint-length-confusion",
+              "shortDescription": {
+                "text": "byte vs codepoint length confusion"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "LNG-F1A",
+              "name": "missing-rtl-bidi-support",
+              "shortDescription": {
+                "text": "missing rtl bidi support"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "OPS-A1A",
+              "name": "missing-timeout-on-external-call",
+              "shortDescription": {
+                "text": "missing timeout on external call"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "OPS-A1B",
+              "name": "retry-without-backoff-or-jitter",
+              "shortDescription": {
+                "text": "retry without backoff or jitter"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "OPS-B1A",
+              "name": "no-graceful-shutdown-drain",
+              "shortDescription": {
+                "text": "no graceful shutdown drain"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "OPS-B1B",
+              "name": "fake-or-noop-health-check",
+              "shortDescription": {
+                "text": "fake or noop health check"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "OPS-C1A",
+              "name": "unvalidated-startup-configuration",
+              "shortDescription": {
+                "text": "unvalidated startup configuration"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "OPS-C1B",
+              "name": "unconditional-startup-side-effect",
+              "shortDescription": {
+                "text": "unconditional startup side effect"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "OPS-D1A",
+              "name": "unbounded-resource-consumption",
+              "shortDescription": {
+                "text": "unbounded resource consumption"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "OPS-D1B",
+              "name": "missing-pagination-or-result-cap",
+              "shortDescription": {
+                "text": "missing pagination or result cap"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "OPS-E1A",
+              "name": "silent-failure-without-telemetry",
+              "shortDescription": {
+                "text": "silent failure without telemetry"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "QAL-A1B",
+              "name": "inconsistent-naming-convention",
+              "shortDescription": {
+                "text": "inconsistent naming convention"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "QAL-A1C",
+              "name": "name-collision-with-domain-concept",
+              "shortDescription": {
+                "text": "name collision with domain concept"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "QAL-A2B",
+              "name": "confusing-expression-precedence",
+              "shortDescription": {
+                "text": "confusing expression precedence"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "QAL-A2C",
+              "name": "magic-number-or-fragile-hardcoded-index",
+              "shortDescription": {
+                "text": "magic number or fragile hardcoded index"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "QAL-A2D",
+              "name": "comment-noise",
+              "shortDescription": {
+                "text": "comment noise"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "QAL-B1A",
+              "name": "combined-imports-single-line",
+              "shortDescription": {
+                "text": "combined imports single line"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "QAL-B1B",
+              "name": "mid-file-or-inline-import-placement",
+              "shortDescription": {
+                "text": "mid file or inline import placement"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "QAL-B1C",
+              "name": "redundant-shadowing-import",
+              "shortDescription": {
+                "text": "redundant shadowing import"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "QAL-B2A",
+              "name": "line-too-long",
+              "shortDescription": {
+                "text": "line too long"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "QAL-B2B",
+              "name": "misaligned-or-awkward-continuation",
+              "shortDescription": {
+                "text": "misaligned or awkward continuation"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "QAL-B2C",
+              "name": "missing-blank-line-separation",
+              "shortDescription": {
+                "text": "missing blank line separation"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "QAL-B2D",
+              "name": "inconsistent-literal-whitespace",
+              "shortDescription": {
+                "text": "inconsistent literal whitespace"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "QAL-B3A",
+              "name": "inconsistent-diagnostic-prefix-convention",
+              "shortDescription": {
+                "text": "inconsistent diagnostic prefix convention"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "QAL-B3B",
+              "name": "mixed-fstring-percent-formatting",
+              "shortDescription": {
+                "text": "mixed fstring percent formatting"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "QAL-B3C",
+              "name": "string-concatenation-instead-of-fstring",
+              "shortDescription": {
+                "text": "string concatenation instead of fstring"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "QAL-C1A",
+              "name": "stale-external-url-reference",
+              "shortDescription": {
+                "text": "stale external url reference"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "QAL-C1B",
+              "name": "inconsistent-ordering-in-docs",
+              "shortDescription": {
+                "text": "inconsistent ordering in docs"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "QAL-C1C",
+              "name": "stale-file-path-reference",
+              "shortDescription": {
+                "text": "stale file path reference"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "QAL-C1D",
+              "name": "stale-version-number",
+              "shortDescription": {
+                "text": "stale version number"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "QAL-C2A",
+              "name": "schema-or-example-stricter-than-reality",
+              "shortDescription": {
+                "text": "schema or example stricter than reality"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "QAL-C2B",
+              "name": "self-contradictory-documentation",
+              "shortDescription": {
+                "text": "self contradictory documentation"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "QAL-C2C",
+              "name": "cli-docs-out-of-sync-with-implementation",
+              "shortDescription": {
+                "text": "cli docs out of sync with implementation"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "QAL-C2D",
+              "name": "docstring-inaccurate-error-contract",
+              "shortDescription": {
+                "text": "docstring inaccurate error contract"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "QAL-C2E",
+              "name": "typo-in-shipped-text",
+              "shortDescription": {
+                "text": "typo in shipped text"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "QAL-C2F",
+              "name": "undocumented-configuration-behavior",
+              "shortDescription": {
+                "text": "undocumented configuration behavior"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "QAL-D1A",
+              "name": "duplicated-business-logic-block",
+              "shortDescription": {
+                "text": "duplicated business logic block"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "QAL-D1B",
+              "name": "duplicated-constant-definition",
+              "shortDescription": {
+                "text": "duplicated constant definition"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "QAL-D1C",
+              "name": "duplicated-helper-function",
+              "shortDescription": {
+                "text": "duplicated helper function"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "QAL-E1A",
+              "name": "dead-configuration-setting",
+              "shortDescription": {
+                "text": "dead configuration setting"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "QAL-E1B",
+              "name": "unused-duplicate-validator-left-in-code",
+              "shortDescription": {
+                "text": "unused duplicate validator left in code"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "QAL-E2B",
+              "name": "retired-component-still-registered",
+              "shortDescription": {
+                "text": "retired component still registered"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "QAL-E2C",
+              "name": "orphaned-asset-rules",
+              "shortDescription": {
+                "text": "orphaned asset rules"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "QAL-E3A",
+              "name": "dead-code-unused-function",
+              "shortDescription": {
+                "text": "dead code unused function"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "QAL-F1A",
+              "name": "implicit-sys-path-or-import-dependency",
+              "shortDescription": {
+                "text": "implicit sys path or import dependency"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "QAL-F1B",
+              "name": "inconsistent-import-style-across-modules",
+              "shortDescription": {
+                "text": "inconsistent import style across modules"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "QAL-F2A",
+              "name": "logic-embedded-in-non-standard-location",
+              "shortDescription": {
+                "text": "logic embedded in non standard location"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "QAL-F2B",
+              "name": "main-guard-or-block-misplaced-mid-file",
+              "shortDescription": {
+                "text": "main guard or block misplaced mid file"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "QAL-F3B",
+              "name": "inconsistent-noqa-annotation-usage",
+              "shortDescription": {
+                "text": "inconsistent noqa annotation usage"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "QAL-F3C",
+              "name": "inconsistent-per-host-field-naming",
+              "shortDescription": {
+                "text": "inconsistent per host field naming"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "QAL-F3D",
+              "name": "partial-type-hint-adoption",
+              "shortDescription": {
+                "text": "partial type hint adoption"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "QAL-G1A",
+              "name": "loop-invariant-not-hoisted",
+              "shortDescription": {
+                "text": "loop invariant not hoisted"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "QAL-G1B",
+              "name": "missing-memoization",
+              "shortDescription": {
+                "text": "missing memoization"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "QAL-G1C",
+              "name": "repeated-filesystem-stat",
+              "shortDescription": {
+                "text": "repeated filesystem stat"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "QAL-G2A",
+              "name": "unbounded-collection-load",
+              "shortDescription": {
+                "text": "unbounded collection load"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "QAL-H1A",
+              "name": "overly-complex-function",
+              "shortDescription": {
+                "text": "overly complex function"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "QAL-H1B",
+              "name": "excess-nesting-complexity",
+              "shortDescription": {
+                "text": "excess nesting complexity"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "QAL-H2A",
+              "name": "harmful-oversimplification",
+              "shortDescription": {
+                "text": "harmful oversimplification"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "QAL-H2B",
+              "name": "correctness-entangled-duplication-deferred",
+              "shortDescription": {
+                "text": "correctness entangled duplication deferred"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "QAL-H2C",
+              "name": "needless-abstraction",
+              "shortDescription": {
+                "text": "needless abstraction"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "QAL-I1A",
+              "name": "missing-trace-context-propagation",
+              "shortDescription": {
+                "text": "missing trace context propagation"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "QAL-I1B",
+              "name": "vague-log-message-without-context",
+              "shortDescription": {
+                "text": "vague log message without context"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "SEC-A1A",
+              "name": "os-command-injection",
+              "shortDescription": {
+                "text": "os command injection"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "SEC-A1B",
+              "name": "unsafe-subprocess-invocation-pattern",
+              "shortDescription": {
+                "text": "unsafe subprocess invocation pattern"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "SEC-A2A",
+              "name": "eval-of-untrusted-input",
+              "shortDescription": {
+                "text": "eval of untrusted input"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "SEC-A2B",
+              "name": "insecure-deserialization-of-untrusted-data",
+              "shortDescription": {
+                "text": "insecure deserialization of untrusted data"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "SEC-A3A",
+              "name": "sql-injection-via-string-concatenation",
+              "shortDescription": {
+                "text": "sql injection via string concatenation"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "SEC-A4A",
+              "name": "xxe-vulnerable-xml-parsing",
+              "shortDescription": {
+                "text": "xxe vulnerable xml parsing"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "SEC-A4B",
+              "name": "xml-library-import-flagged",
+              "shortDescription": {
+                "text": "xml library import flagged"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "An untrusted value is interpolated without context-correct escaping into a non-SQL query or filter language (LDAP, a SCIM filter, SPARQL, GraphQL, JMESPath, a full-text MATCH expression, a NoSQL operator object), so its metacharacters change the query's meaning."
+              },
+              "id": "SEC-A5A",
+              "name": "non-sql-query-language-injection",
+              "shortDescription": {
+                "text": "non sql query language injection"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "SEC-B1A",
+              "name": "markdown-mention-injection-in-automated-comments",
+              "shortDescription": {
+                "text": "markdown mention injection in automated comments"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "SEC-B1B",
+              "name": "unsafe-url-scheme-allowed-in-links",
+              "shortDescription": {
+                "text": "unsafe url scheme allowed in links"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "SEC-B1C",
+              "name": "untrusted-content-unsanitized-in-generated-output",
+              "shortDescription": {
+                "text": "untrusted content unsanitized in generated output"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "SEC-B1D",
+              "name": "unintended-external-resource-load-in-offline-report",
+              "shortDescription": {
+                "text": "unintended external resource load in offline report"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "SEC-B1E",
+              "name": "missing-content-security-policy-in-generated-report",
+              "shortDescription": {
+                "text": "missing content security policy in generated report"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "SEC-B2A",
+              "name": "debug-endpoint-secret-exposure",
+              "shortDescription": {
+                "text": "debug endpoint secret exposure"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "SEC-B2B",
+              "name": "credentials-printed-to-output-or-logs",
+              "shortDescription": {
+                "text": "credentials printed to output or logs"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "SEC-B2C",
+              "name": "incomplete-sensitive-data-redaction",
+              "shortDescription": {
+                "text": "incomplete sensitive data redaction"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "SEC-B2D",
+              "name": "verbose-error-message-disclosure",
+              "shortDescription": {
+                "text": "verbose error message disclosure"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "SEC-B3A",
+              "name": "embedded-credential-or-api-key-in-repo",
+              "shortDescription": {
+                "text": "embedded credential or api key in repo"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "SEC-B3B",
+              "name": "full-environment-inherited-by-subprocess",
+              "shortDescription": {
+                "text": "full environment inherited by subprocess"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "SEC-B3C",
+              "name": "hardcoded-secret-heuristic-flag",
+              "shortDescription": {
+                "text": "hardcoded secret heuristic flag"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "A live credential the application holds for later use (an OAuth token, a third-party password, an API key, a TOTP seed, a reset or invite token) is persisted in a plaintext database column or data file, so anyone with read access to the store, a backup or a replica can use it."
+              },
+              "id": "SEC-B3D",
+              "name": "credential-stored-unencrypted-at-rest",
+              "shortDescription": {
+                "text": "credential stored unencrypted at rest"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "A request carrying a credential (an Authorization header, session cookie, admin token or server-held API key) is sent to a destination not checked against the credential's intended origin: a redirect followed with the header re-attached, or a caller-supplied base URL paired with a server-held key."
+              },
+              "id": "SEC-B3E",
+              "name": "credential-forwarded-to-unvalidated-destination",
+              "shortDescription": {
+                "text": "credential forwarded to unvalidated destination"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "A password, key or token is passed to a child process or a documented command as a command-line argument (--password, pass:$PW), where process listings, /proc and shell history expose it to other local users."
+              },
+              "id": "SEC-B3F",
+              "name": "secret-exposed-in-process-arguments",
+              "shortDescription": {
+                "text": "secret exposed in process arguments"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "SEC-B4A",
+              "name": "pii-in-logs",
+              "shortDescription": {
+                "text": "pii in logs"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "SEC-B4B",
+              "name": "excessive-data-collection",
+              "shortDescription": {
+                "text": "excessive data collection"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "SEC-B4C",
+              "name": "missing-retention-limit",
+              "shortDescription": {
+                "text": "missing retention limit"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "SEC-B4D",
+              "name": "missing-data-subject-rights-path",
+              "shortDescription": {
+                "text": "missing data subject rights path"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "SEC-C1A",
+              "name": "excessive-container-network-and-filesystem-privilege",
+              "shortDescription": {
+                "text": "excessive container network and filesystem privilege"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "SEC-C1B",
+              "name": "hardcoded-backdoor-trigger",
+              "shortDescription": {
+                "text": "hardcoded backdoor trigger"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "SEC-C1C",
+              "name": "missing-function-level-authorization",
+              "shortDescription": {
+                "text": "missing function level authorization"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "SEC-C1D",
+              "name": "ambient-authority-unscoped-mutation",
+              "shortDescription": {
+                "text": "ambient authority unscoped mutation"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "SEC-C1E",
+              "name": "container-runs-as-root",
+              "shortDescription": {
+                "text": "container runs as root"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "SEC-C1F",
+              "name": "missing-object-level-authorization",
+              "shortDescription": {
+                "text": "missing object level authorization"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "A file, directory or shared-memory segment holding secrets, or data a privileged process later trusts, is created or rewritten with the default umask or a broad mode (0644, 0666, 0777), so other local users can read or tamper with it."
+              },
+              "id": "SEC-C1G",
+              "name": "sensitive-file-created-with-permissive-mode",
+              "shortDescription": {
+                "text": "sensitive file created with permissive mode"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "SEC-C2A",
+              "name": "missing-brute-force-protection",
+              "shortDescription": {
+                "text": "missing brute force protection"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "SEC-C2B",
+              "name": "timing-unsafe-credential-comparison",
+              "shortDescription": {
+                "text": "timing unsafe credential comparison"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "SEC-C2C",
+              "name": "user-enumeration-via-response-discrepancy",
+              "shortDescription": {
+                "text": "user enumeration via response discrepancy"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "A proof meant to be used once (a TOTP step, signed challenge, SAML assertion, message counter, password-reset, invite or email-change token, backup code) is accepted again after use, or indefinitely, because the server records no consumed nonce and enforces no expiry."
+              },
+              "id": "SEC-C2D",
+              "name": "single-use-auth-proof-replayable",
+              "shortDescription": {
+                "text": "single use auth proof replayable"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "Shipped deployment or infrastructure configuration exposes a data service or management endpoint with no real authentication or network restriction: database trust authentication, a shared default root password, a cache with protected mode off and no bind address, authentication disabled on 0.0.0.0, open SSH or firewall rules."
+              },
+              "id": "SEC-C2E",
+              "name": "service-exposed-without-auth-in-deployment-config",
+              "shortDescription": {
+                "text": "service exposed without auth in deployment config"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "SEC-C3A",
+              "name": "weak-prng-for-security-token",
+              "shortDescription": {
+                "text": "weak prng for security token"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "SEC-C3B",
+              "name": "weak-standard-crypto-algorithm",
+              "shortDescription": {
+                "text": "weak standard crypto algorithm"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "SEC-C3C",
+              "name": "non-cryptographic-hash-in-security-context",
+              "shortDescription": {
+                "text": "non cryptographic hash in security context"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "An outbound TLS or SSH connection skips peer authentication: certificate chain or hostname verification is off (verify=False, InsecureSkipVerify, a trust-all TrustManager) or SSH host-key checking is disabled, so an on-path attacker can impersonate the server."
+              },
+              "id": "SEC-C3D",
+              "name": "tls-or-host-key-verification-disabled",
+              "shortDescription": {
+                "text": "tls or host key verification disabled"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "A credential or bearer token is sent over a transport that allows cleartext: an http:// endpoint accepted or defaulted, opportunistic STARTTLS, a prefer-TLS database mode, or an unencrypted cache, mail or RPC link, so a network observer can capture it."
+              },
+              "id": "SEC-C3E",
+              "name": "credential-sent-over-cleartext-transport",
+              "shortDescription": {
+                "text": "credential sent over cleartext transport"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "SEC-C4B",
+              "name": "missing-audit-logging-for-sensitive-action",
+              "shortDescription": {
+                "text": "missing audit logging for sensitive action"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "SEC-C4C",
+              "name": "audit-trail-not-durable-destroyed-by-deletion",
+              "shortDescription": {
+                "text": "audit trail not durable destroyed by deletion"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "SEC-D1A",
+              "name": "path-traversal-via-unvalidated-input",
+              "shortDescription": {
+                "text": "path traversal via unvalidated input"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "SEC-D1B",
+              "name": "uncontrolled-search-path-element",
+              "shortDescription": {
+                "text": "uncontrolled search path element"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "SEC-D1C",
+              "name": "unsafe-symlink-following-on-copy",
+              "shortDescription": {
+                "text": "unsafe symlink following on copy"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "A file at a predictable name in a shared or attacker-writable directory (/tmp/name, a PID-based name) is created or truncated without exclusive creation or no-follow, so a pre-planted symlink or file redirects the write or substitutes the content."
+              },
+              "id": "SEC-D1D",
+              "name": "insecure-write-to-predictable-shared-path",
+              "shortDescription": {
+                "text": "insecure write to predictable shared path"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "SEC-D2A",
+              "name": "server-side-request-forgery-to-internal-service",
+              "shortDescription": {
+                "text": "server side request forgery to internal service"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "SEC-D2B",
+              "name": "unvalidated-url-fetch-target-ssrf-precursor",
+              "shortDescription": {
+                "text": "unvalidated url fetch target ssrf precursor"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "SEC-E1A",
+              "name": "dependabot-missing-cooldown-period",
+              "shortDescription": {
+                "text": "dependabot missing cooldown period"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "SEC-E1B",
+              "name": "known-vulnerable-dependency",
+              "shortDescription": {
+                "text": "known vulnerable dependency"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "SEC-E1C",
+              "name": "missing-lockfile-integrity-hash",
+              "shortDescription": {
+                "text": "missing lockfile integrity hash"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "SEC-E1D",
+              "name": "abandoned-unmaintained-dependency",
+              "shortDescription": {
+                "text": "abandoned unmaintained dependency"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "SEC-E2A",
+              "name": "unpinned-build-dependency-install",
+              "shortDescription": {
+                "text": "unpinned build dependency install"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "SEC-E2B",
+              "name": "mutable-ci-action-reference",
+              "shortDescription": {
+                "text": "mutable ci action reference"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "SEC-E2C",
+              "name": "unpinned-third-party-source-reference",
+              "shortDescription": {
+                "text": "unpinned third party source reference"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "SEC-E3A",
+              "name": "arbitrary-code-execution-via-untrusted-build-file",
+              "shortDescription": {
+                "text": "arbitrary code execution via untrusted build file"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "SEC-E3B",
+              "name": "unverified-binary-download-no-integrity-check",
+              "shortDescription": {
+                "text": "unverified binary download no integrity check"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "SEC-E3C",
+              "name": "unverified-remote-script-execution-curl-pipe-shell",
+              "shortDescription": {
+                "text": "unverified remote script execution curl pipe shell"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "SEC-F1A",
+              "name": "crash-on-malformed-input",
+              "shortDescription": {
+                "text": "crash on malformed input"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "SEC-F1B",
+              "name": "silent-exception-swallowing",
+              "shortDescription": {
+                "text": "silent exception swallowing"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "SEC-F2A",
+              "name": "unbounded-external-response-read",
+              "shortDescription": {
+                "text": "unbounded external response read"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "SEC-G1B",
+              "name": "tool-citation-cwe-mismatch",
+              "shortDescription": {
+                "text": "tool citation cwe mismatch"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "SEC-G2A",
+              "name": "security-surface-not-routed-to-review-lens",
+              "shortDescription": {
+                "text": "security surface not routed to review lens"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "SEC-G2B",
+              "name": "silent-scan-coverage-loss",
+              "shortDescription": {
+                "text": "silent scan coverage loss"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "SEC-G2C",
+              "name": "unpinned-scan-ruleset",
+              "shortDescription": {
+                "text": "unpinned scan ruleset"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "SEC-G3B",
+              "name": "insufficient-negative-test-coverage-for-security-guard",
+              "shortDescription": {
+                "text": "insufficient negative test coverage for security guard"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "SEC-G3C",
+              "name": "security-invariant-enforced-only-via-assert",
+              "shortDescription": {
+                "text": "security invariant enforced only via assert"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "SEC-G3D",
+              "name": "missing-vulnerability-disclosure-policy",
+              "shortDescription": {
+                "text": "missing vulnerability disclosure policy"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "SEC-H1A",
+              "name": "session-fixation",
+              "shortDescription": {
+                "text": "session fixation"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "SEC-H1B",
+              "name": "missing-secure-cookie-flags",
+              "shortDescription": {
+                "text": "missing secure cookie flags"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "SEC-H1C",
+              "name": "missing-session-expiry",
+              "shortDescription": {
+                "text": "missing session expiry"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "SEC-H2A",
+              "name": "csrf-missing-token-protection",
+              "shortDescription": {
+                "text": "csrf missing token protection"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "SEC-H2B",
+              "name": "cors-misconfiguration",
+              "shortDescription": {
+                "text": "cors misconfiguration"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "SEC-H2C",
+              "name": "open-redirect",
+              "shortDescription": {
+                "text": "open redirect"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "SEC-H2D",
+              "name": "missing-frame-protection-clickjacking",
+              "shortDescription": {
+                "text": "missing frame protection clickjacking"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "A window message handler acts on received data without an exact check of event.origin (and the source window) against the expected origin: no check, a prefix or substring comparison, or a reversed comparison, so any framing or opener page can drive it."
+              },
+              "id": "SEC-H2E",
+              "name": "postmessage-origin-not-validated",
+              "shortDescription": {
+                "text": "postmessage origin not validated"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "SEC-H3A",
+              "name": "jwt-algorithm-confusion",
+              "shortDescription": {
+                "text": "jwt algorithm confusion"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "SEC-H3B",
+              "name": "oauth-redirect-uri-validation-gap",
+              "shortDescription": {
+                "text": "oauth redirect uri validation gap"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "SEC-H3C",
+              "name": "jwt-missing-expiry-or-audience-validation",
+              "shortDescription": {
+                "text": "jwt missing expiry or audience validation"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "Federated or directory login (LDAP, SAML, OAuth or OIDC, social sign-in) maps an external identity to a local account by a key that is not unique across sources (a bare username or email, a provider user id with no provider or issuer), or skips the account's authentication-source check, so one identity can sign in as another account."
+              },
+              "id": "SEC-H3D",
+              "name": "external-identity-bound-by-insufficient-key",
+              "shortDescription": {
+                "text": "external identity bound by insufficient key"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "SEC-H4A",
+              "name": "redos-catastrophic-backtracking",
+              "shortDescription": {
+                "text": "redos catastrophic backtracking"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "SEC-H4B",
+              "name": "unbounded-request-size",
+              "shortDescription": {
+                "text": "unbounded request size"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "The application accepts the Host or X-Forwarded-* headers from any client (all proxies trusted, a wildcard allowed-hosts setting) and uses them to build absolute URLs or same-site checks, so password-reset, invite or confirmation links can point to an attacker's host."
+              },
+              "id": "SEC-H4C",
+              "name": "untrusted-host-header-used-for-absolute-urls",
+              "shortDescription": {
+                "text": "untrusted host header used for absolute urls"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "TST-A1A",
+              "name": "zero-coverage-script",
+              "shortDescription": {
+                "text": "zero coverage script"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "TST-A1B",
+              "name": "uncovered-function-or-method",
+              "shortDescription": {
+                "text": "uncovered function or method"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "TST-A1C",
+              "name": "untested-critical-recovery-function",
+              "shortDescription": {
+                "text": "untested critical recovery function"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "TST-A1D",
+              "name": "untested-cli-flag-or-entrypoint-wiring",
+              "shortDescription": {
+                "text": "untested cli flag or entrypoint wiring"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "TST-A2A",
+              "name": "growth-blind-invariant-check",
+              "shortDescription": {
+                "text": "growth blind invariant check"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "TST-A2B",
+              "name": "untested-error-handling-path",
+              "shortDescription": {
+                "text": "untested error handling path"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "TST-A2C",
+              "name": "untested-fallback-default-branch",
+              "shortDescription": {
+                "text": "untested fallback default branch"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "TST-A2D",
+              "name": "untested-malformed-or-boundary-input",
+              "shortDescription": {
+                "text": "untested malformed or boundary input"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "TST-A2E",
+              "name": "single-case-enum-mapping-coverage",
+              "shortDescription": {
+                "text": "single case enum mapping coverage"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "TST-A2F",
+              "name": "untested-negative-boolean-branch",
+              "shortDescription": {
+                "text": "untested negative boolean branch"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "TST-A3A",
+              "name": "mocked-or-absent-integration-path",
+              "shortDescription": {
+                "text": "mocked or absent integration path"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "TST-A3B",
+              "name": "unverified-planted-fixture-detection",
+              "shortDescription": {
+                "text": "unverified planted fixture detection"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "TST-A3C",
+              "name": "narrow-scenario-matrix",
+              "shortDescription": {
+                "text": "narrow scenario matrix"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "TST-A4A",
+              "name": "unvalidated-subprocess-output-format",
+              "shortDescription": {
+                "text": "unvalidated subprocess output format"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "TST-A4B",
+              "name": "unvalidated-tool-output-schema",
+              "shortDescription": {
+                "text": "unvalidated tool output schema"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "TST-A4C",
+              "name": "unenforced-fixture-presence-check",
+              "shortDescription": {
+                "text": "unenforced fixture presence check"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "TST-B1A",
+              "name": "regression-test-verifies-wrong-property",
+              "shortDescription": {
+                "text": "regression test verifies wrong property"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "TST-B1B",
+              "name": "substring-instead-of-structural-assertion",
+              "shortDescription": {
+                "text": "substring instead of structural assertion"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "TST-B1C",
+              "name": "truthy-or-presence-only-assertion",
+              "shortDescription": {
+                "text": "truthy or presence only assertion"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "TST-B1D",
+              "name": "unverified-critical-mock-argument",
+              "shortDescription": {
+                "text": "unverified critical mock argument"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "TST-B1E",
+              "name": "missing-positive-assertion",
+              "shortDescription": {
+                "text": "missing positive assertion"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "TST-B1F",
+              "name": "universal-invariant-only-example-tested",
+              "shortDescription": {
+                "text": "universal invariant only example tested"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "TST-B2A",
+              "name": "always-true-assertion",
+              "shortDescription": {
+                "text": "always true assertion"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "TST-B2B",
+              "name": "environment-branch-vacuous-test",
+              "shortDescription": {
+                "text": "environment branch vacuous test"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "TST-B2C",
+              "name": "incomplete-loop-assertion-coverage",
+              "shortDescription": {
+                "text": "incomplete loop assertion coverage"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "TST-B2D",
+              "name": "inverted-logic-assertion",
+              "shortDescription": {
+                "text": "inverted logic assertion"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "TST-B3A",
+              "name": "unsafe-index-based-assertion",
+              "shortDescription": {
+                "text": "unsafe index based assertion"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "TST-B3B",
+              "name": "unmanaged-golden-snapshot-assertion",
+              "shortDescription": {
+                "text": "unmanaged golden snapshot assertion"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "TST-C1A",
+              "name": "test-defined-after-main-guard",
+              "shortDescription": {
+                "text": "test defined after main guard"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "TST-C1B",
+              "name": "undiscoverable-test-function",
+              "shortDescription": {
+                "text": "undiscoverable test function"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "TST-C2A",
+              "name": "monolithic-test-module",
+              "shortDescription": {
+                "text": "monolithic test module"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "TST-C2B",
+              "name": "duplicated-test-helper-across-cases",
+              "shortDescription": {
+                "text": "duplicated test helper across cases"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "TST-C3A",
+              "name": "unrepresentative-test-input",
+              "shortDescription": {
+                "text": "unrepresentative test input"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "TST-C3B",
+              "name": "misleading-test-name",
+              "shortDescription": {
+                "text": "misleading test name"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "TST-C3C",
+              "name": "misnamed-helper-inverted-semantics",
+              "shortDescription": {
+                "text": "misnamed helper inverted semantics"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "TST-C3D",
+              "name": "misnamed-test-artifact",
+              "shortDescription": {
+                "text": "misnamed test artifact"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "TST-C4A",
+              "name": "incomplete-test-double-masks-behavior",
+              "shortDescription": {
+                "text": "incomplete test double masks behavior"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "TST-C4B",
+              "name": "inconsistent-mocking-pattern",
+              "shortDescription": {
+                "text": "inconsistent mocking pattern"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "TST-C4C",
+              "name": "mock-asserts-internal-behavior-not-output",
+              "shortDescription": {
+                "text": "mock asserts internal behavior not output"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "TST-C4D",
+              "name": "undocumented-test-double-contract",
+              "shortDescription": {
+                "text": "undocumented test double contract"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "TST-C5A",
+              "name": "missing-import-for-referenced-symbol",
+              "shortDescription": {
+                "text": "missing import for referenced symbol"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "TST-C5B",
+              "name": "overengineered-fixture-builder",
+              "shortDescription": {
+                "text": "overengineered fixture builder"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "TST-C5C",
+              "name": "nonstandard-import-placement",
+              "shortDescription": {
+                "text": "nonstandard import placement"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "TST-C5D",
+              "name": "unexplained-magic-value-in-test",
+              "shortDescription": {
+                "text": "unexplained magic value in test"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "TST-D1A",
+              "name": "manual-state-patch-without-context-manager",
+              "shortDescription": {
+                "text": "manual state patch without context manager"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "TST-D1B",
+              "name": "unclosed-file-handle",
+              "shortDescription": {
+                "text": "unclosed file handle"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "TST-D1C",
+              "name": "unscoped-env-var-mutation",
+              "shortDescription": {
+                "text": "unscoped env var mutation"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "TST-D2A",
+              "name": "cwd-relative-fixture-path",
+              "shortDescription": {
+                "text": "cwd relative fixture path"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "TST-D2B",
+              "name": "hardcoded-shared-tmp-path",
+              "shortDescription": {
+                "text": "hardcoded shared tmp path"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "TST-E1A",
+              "name": "unvalidated-fixture-existence-assumption",
+              "shortDescription": {
+                "text": "unvalidated fixture existence assumption"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "TST-E1B",
+              "name": "orphaned-unused-fixture",
+              "shortDescription": {
+                "text": "orphaned unused fixture"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "TST-E2A",
+              "name": "degenerate-fixture-values",
+              "shortDescription": {
+                "text": "degenerate fixture values"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "TST-E2B",
+              "name": "fixture-lockfile-version-drift",
+              "shortDescription": {
+                "text": "fixture lockfile version drift"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "TST-E2C",
+              "name": "hardcoded-machine-specific-path-in-fixture-data",
+              "shortDescription": {
+                "text": "hardcoded machine specific path in fixture data"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "TST-E2D",
+              "name": "unrealistic-synthetic-fixture-data",
+              "shortDescription": {
+                "text": "unrealistic synthetic fixture data"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "TST-F1A",
+              "name": "cascading-skip-guard-chain",
+              "shortDescription": {
+                "text": "cascading skip guard chain"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "TST-F1B",
+              "name": "environment-gated-test-execution",
+              "shortDescription": {
+                "text": "environment gated test execution"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "TST-F1C",
+              "name": "unexpected-outcome-silently-skipped",
+              "shortDescription": {
+                "text": "unexpected outcome silently skipped"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "TST-F1D",
+              "name": "unseeded-randomness-dependent-test",
+              "shortDescription": {
+                "text": "unseeded randomness dependent test"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "TST-F1E",
+              "name": "wall-clock-dependent-test",
+              "shortDescription": {
+                "text": "wall clock dependent test"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "TST-F1F",
+              "name": "unisolated-external-service-call",
+              "shortDescription": {
+                "text": "unisolated external service call"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "fullDescription": {
+                "text": "A test or test class is switched off on every run by a static marker (@Ignore, @Disabled, #[ignore], a hidden tag, an import-time skip) or allowed to fail (a may-fail tag, a non-strict xfail), so its behaviour has no running verification while the suite reports green."
+              },
+              "id": "TST-F1G",
+              "name": "test-unconditionally-disabled",
+              "shortDescription": {
+                "text": "test unconditionally disabled"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "TST-F2A",
+              "name": "unverified-test-selection-filter",
+              "shortDescription": {
+                "text": "unverified test selection filter"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "TST-F2B",
+              "name": "exit-code-conflates-pass-with-no-op",
+              "shortDescription": {
+                "text": "exit code conflates pass with no op"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "TST-F2C",
+              "name": "test-order-coupling",
+              "shortDescription": {
+                "text": "test order coupling"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "id": "TST-G1A",
+              "name": "test-suite-sys-path-import-hack",
+              "shortDescription": {
+                "text": "test suite sys path import hack"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "TST-G1B",
+              "name": "test-fixture-scaffolding-duplicated-across-files",
+              "shortDescription": {
+                "text": "test fixture scaffolding duplicated across files"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "TST-G1C",
+              "name": "unit-and-integration-tests-not-separated",
+              "shortDescription": {
+                "text": "unit and integration tests not separated"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "TST-G2A",
+              "name": "inconsistent-import-convention-in-test-methods",
+              "shortDescription": {
+                "text": "inconsistent import convention in test methods"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "TST-G2D",
+              "name": "hardcoded-test-constant-duplicated",
+              "shortDescription": {
+                "text": "hardcoded test constant duplicated"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "TST-G2E",
+              "name": "inconsistent-assertion-style-in-test-suite",
+              "shortDescription": {
+                "text": "inconsistent assertion style in test suite"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "TST-G2F",
+              "name": "missing-test-module-documentation",
+              "shortDescription": {
+                "text": "missing test module documentation"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "TST-G3A",
+              "name": "exit-code-remap-path-never-exercised-by-tests",
+              "shortDescription": {
+                "text": "exit code remap path never exercised by tests"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "TST-G3B",
+              "name": "long-running-subprocess-test-has-no-timeout",
+              "shortDescription": {
+                "text": "long running subprocess test has no timeout"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "id": "TST-G3D",
+              "name": "test-fixture-not-validated-against-authoritative-source",
+              "shortDescription": {
+                "text": "test fixture not validated against authoritative source"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "TST-G3E",
+              "name": "security-critical-path-only-unit-tested-never-e2e",
+              "shortDescription": {
+                "text": "security critical path only unit tested never e2e"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "id": "TST-G3F",
+              "name": "weak-test-assertion-doesnt-verify-real-behavior",
+              "shortDescription": {
+                "text": "weak test assertion doesnt verify real behavior"
+              }
+            }
+          ],
+          "version": "0.7.0"
+        }
+      ],
+      "tool": {
+        "driver": {
+          "name": "ocrdb-export",
+          "version": "0.7.0"
+        }
+      }
+    }
+  ],
+  "version": "2.1.0"
+}
