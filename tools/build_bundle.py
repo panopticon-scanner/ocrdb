@@ -100,13 +100,13 @@ def _guide_line(text):
     return f"Guide: {text}" if text else None
 
 
-def build_menus(bundle):
+def build_menus(bundle, guide_tsv=None):
+    """The Gate C menus. `guide_tsv` is the rendered guide file, or None when
+    the build writes none; the menus point at the file only when it exists."""
     ver = bundle["version"]
     lines = ["# OCRDb menus — Gate C form (generated; do not edit)",
              f"Version: {ver}"]
-    # Point at the guide file only when the build writes one: the same test
-    # render_guide_tsv uses to return None (no guide anywhere, pre-0.7.0).
-    if any(build_guide.domain_outline(bundle, d) for d in bundle["domains"]):
+    if guide_tsv is not None:
         lines.append(f"Area and category guides: grep ocrdb-{ver}-guide.tsv by key, "
                      "e.g. '^COD-H'")
     lines.append("")
@@ -173,16 +173,24 @@ def main(argv=None, *, enforce_release_root=True):
         "sarif": os.path.join(args.out, f"ocrdb-{args.version}.sarif.json"),
         "menus": os.path.join(args.out, f"ocrdb-{args.version}-menus.md"),
     }
-    guide = build_guide.render_guide_tsv(bundle)
+    guide_path = os.path.join(args.out, f"ocrdb-{args.version}-guide.tsv")
+    bundle_text = json.dumps(bundle, indent=2, sort_keys=True) + "\n"
+    # Render the guide from the shipped JSON, not the YAML dicts: JSON keys are
+    # strings, so an unquoted YAML category key (`1:`) matches its
+    # category_guides entry here exactly as it does for a bundle consumer.
+    guide = build_guide.render_guide_tsv(json.loads(bundle_text))
     if guide is not None:
-        paths["guide"] = os.path.join(args.out, f"ocrdb-{args.version}-guide.tsv")
-    _atomic_write(paths["bundle"],
-                  json.dumps(bundle, indent=2, sort_keys=True) + "\n")
+        paths["guide"] = guide_path
+    _atomic_write(paths["bundle"], bundle_text)
     _atomic_write(paths["sarif"],
                   json.dumps(build_sarif(bundle), indent=2, sort_keys=True) + "\n")
-    _atomic_write(paths["menus"], build_menus(bundle))
+    _atomic_write(paths["menus"], build_menus(bundle, guide))
     if guide is not None:
         _atomic_write(paths["guide"], guide)
+    elif os.path.lexists(guide_path):
+        # A catalog with no guides ships no guide file: drop a stale one left
+        # in --out by an earlier build of this same version.
+        os.remove(guide_path)
     n = sum(len(d["entries"]) for d in bundle["domains"].values())
     print(f"built {n} entries -> {', '.join(sorted(paths.values()))}")
     return 0

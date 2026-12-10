@@ -1,0 +1,119 @@
+{
+  "$schema": "ocrdb-bundle",
+  "domains": {
+    "AAA": {
+      "areas": {
+        "A": {
+          "categories": {
+            "1": "one-cat",
+            "10": "ten-cat",
+            "2": "two-cat"
+          },
+          "category_guides": {
+            "1": "AAA-A1A for one;\tAAA-A1B is deprecated.",
+            "10": "AAA-A10A only.",
+            "2": ""
+          },
+          "guide": "Area A:\n\tcategories 1 and 10.",
+          "name": "first-area"
+        },
+        "B": {
+          "categories": {
+            "1": "b-one"
+          },
+          "category_guides": {
+            "1": "Just B1."
+          },
+          "name": "second_area"
+        }
+      },
+      "entries": {
+        "AAA-A10A": {
+          "default_severity": "MEDIUM",
+          "name": "ten-code",
+          "see_also": [
+            "AAA-A1A"
+          ],
+          "severity_range": {
+            "ceiling": "MEDIUM",
+            "floor": "MEDIUM"
+          },
+          "status": "active"
+        },
+        "AAA-A1A": {
+          "default_severity": "HIGH",
+          "name": "first-code",
+          "see_also": [
+            "AAA-A10A",
+            "BBB-A1A"
+          ],
+          "severity_range": {
+            "ceiling": "CRITICAL",
+            "floor": "MEDIUM",
+            "lower_when": [
+              {
+                "condition": "y",
+                "to": "MEDIUM"
+              }
+            ],
+            "raise_when": [
+              {
+                "condition": "x",
+                "to": "CRITICAL"
+              }
+            ]
+          },
+          "status": "active"
+        },
+        "AAA-A1B": {
+          "default_severity": "LOW",
+          "name": "retired\tcode",
+          "status": "deprecated",
+          "superseded_by": "AAA-A1A"
+        },
+        "AAA-A2A": {
+          "default_severity": "INFO",
+          "name": "two-code",
+          "status": "active"
+        },
+        "AAA-B1A": {
+          "default_severity": "LOW",
+          "name": "b-code",
+          "see_also": [],
+          "status": "active"
+        },
+        "AAA-C1A": {
+          "default_severity": "MEDIUM",
+          "name": "orphan-code-no-area",
+          "status": "active"
+        }
+      },
+      "guide": "Alpha covers\tthe first\nthing.\r\n  Choose AAA-A for x.",
+      "name": "alpha-domain_test"
+    },
+    "BBB": {
+      "areas": {
+        "A": {
+          "categories": {
+            "1": "plain"
+          },
+          "name": "no-guide-area"
+        }
+      },
+      "entries": {
+        "BBB-A1A": {
+          "default_severity": "CRITICAL",
+          "name": "bravo-code",
+          "see_also": [
+            "AAA-A1A"
+          ],
+          "status": "active"
+        }
+      },
+      "name": "bravo"
+    }
+  },
+  "license": "CC BY-SA 4.0",
+  "schema_version": "1.0",
+  "version": "0.0.0-fixture"
+}

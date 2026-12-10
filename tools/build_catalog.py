@@ -14,6 +14,10 @@ import html
 import json
 import os
 import re
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import build_guide  # noqa: E402
 
 
 def _sorted_entries(dom):
@@ -174,10 +178,6 @@ details.dom>summary .dn{color:var(--muted);font-weight:400;font-size:.9rem}
 .area{padding:2px 16px 8px}
 .area h3{font-family:var(--sans);font-size:.82rem;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);margin:16px 0 6px;font-weight:600}
 .area h3 .ac{font-family:var(--mono);color:var(--brass);text-transform:none;letter-spacing:0}
-.area h4{font-family:var(--sans);font-size:.8rem;color:var(--muted);margin:12px 0 4px;font-weight:600}
-.area h4 .ac{font-family:var(--mono);color:var(--brass)}
-.guide{color:var(--muted);font-size:.86rem;margin:0 0 8px}
-.dom>.guide{padding:0 16px}
 .row{display:grid;grid-template-columns:auto 1fr auto;gap:10px 12px;align-items:baseline;padding:9px 0;border-top:1px solid var(--line)}
 .row .code{font-family:var(--mono);font-size:.82rem;color:var(--ink);white-space:nowrap}
 .row .nm{font-size:.95rem}
@@ -207,7 +207,6 @@ mark{background:var(--brass-soft);color:var(--brass);border-radius:3px}
 <script>
 const DATA=__DATA__;
 const DOMAINS=__DOMAINS__;
-const GUIDES=__GUIDES__;
 const SEVS=["CRITICAL","HIGH","MEDIUM","LOW","INFO"];
 const state={q:"",doms:new Set(),sevs:new Set()};
 const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;};
@@ -237,18 +236,12 @@ function render(){
     const det=el("details","dom");det.open=(!!state.q||state.doms.size>0);
     const sum=el("summary",null,'<span class="dcode">'+d.code+'</span><span>'+esc(d.name)+'</span><span class="dn">'+rs.length+'</span>');
     det.appendChild(sum);
-    if(d.guide)det.appendChild(el("p","guide",esc(d.guide)));
     const byArea={};rs.forEach(r=>{(byArea[r.area]=byArea[r.area]||[]).push(r);});
     Object.keys(byArea).sort().forEach(area=>{
       const wrap=el("div","area");
       const a=byArea[area][0];
-      wrap.appendChild(el("h3",null,'<span class="ac">'+esc(area)+'</span> · '+esc(a.areaName)));
-      const ag=GUIDES[area];if(ag&&ag.guide)wrap.appendChild(el("p","guide",esc(ag.guide)));
-      let cat=null;
+      wrap.appendChild(el("h3",null,'<span class="ac">'+area+'</span> · '+esc(a.areaName)));
       byArea[area].forEach(r=>{
-        if(r.category&&r.category!==cat){cat=r.category;const cg=GUIDES[cat]||{name:"",guide:""};
-          wrap.appendChild(el("h4",null,'<span class="ac">'+esc(cat)+'</span> · '+esc(cg.name)));
-          if(cg.guide)wrap.appendChild(el("p","guide",esc(cg.guide)));}
         let meta=r.cwe.join(" · ");
         if(r.character==="opportunity")meta+=(meta?' · ':'')+'opportunity';
         if(r.automated_by.length)meta+=(meta?' · ':'')+'auto:'+r.automated_by.join(",");
@@ -269,6 +262,40 @@ render();
 """
 
 
+# Applied to HTML_TEMPLATE only when the catalog carries guides (0.7.0+), so a
+# catalog without them renders byte-for-byte as it did before guides existed.
+# Each `old` must occur exactly once in the template.
+GUIDE_PATCHES = [
+    (".area h3 .ac{font-family:var(--mono);color:var(--brass);text-transform:none;letter-spacing:0}\n",
+     ".area h3 .ac{font-family:var(--mono);color:var(--brass);text-transform:none;letter-spacing:0}\n"
+     ".area h4{font-family:var(--sans);font-size:.8rem;color:var(--muted);margin:12px 0 4px;font-weight:600}\n"
+     ".area h4 .ac{font-family:var(--mono);color:var(--brass)}\n"
+     ".guide{color:var(--muted);font-size:.86rem;margin:0 0 8px}\n"
+     ".dom>.guide{padding:0 16px}\n"),
+    ("const DOMAINS=__DOMAINS__;\n",
+     "const DOMAINS=__DOMAINS__;\nconst GUIDES=__GUIDES__;\n"),
+    ("    det.appendChild(sum);\n",
+     "    det.appendChild(sum);\n"
+     "    if(d.guide)det.appendChild(el(\"p\",\"guide\",esc(d.guide)));\n"),
+    ("      wrap.appendChild(el(\"h3\",null,'<span class=\"ac\">'+area+'</span> · '+esc(a.areaName)));\n"
+     "      byArea[area].forEach(r=>{\n",
+     "      wrap.appendChild(el(\"h3\",null,'<span class=\"ac\">'+esc(area)+'</span> · '+esc(a.areaName)));\n"
+     "      const ag=GUIDES[area];if(ag&&ag.guide)wrap.appendChild(el(\"p\",\"guide\",esc(ag.guide)));\n"
+     "      let cat=null;\n"
+     "      byArea[area].forEach(r=>{\n"
+     # a category subheading only where that category has a guide
+     "        if(r.category&&r.category!==cat){cat=r.category;const cg=GUIDES[cat];\n"
+     "          if(cg&&cg.guide){wrap.appendChild(el(\"h4\",null,'<span class=\"ac\">'+esc(cat)+'</span> · '+esc(cg.name)));\n"
+     "            wrap.appendChild(el(\"p\",\"guide\",esc(cg.guide)));}}\n"),
+]
+
+
+def _has_guides(bundle):
+    """True when some domain carries guide text: the same test that decides
+    whether the build writes a guide file (build_guide.render_guide_tsv)."""
+    return any(build_guide.domain_outline(bundle, d) for d in bundle["domains"])
+
+
 def _json_for_script(obj, **dumps_kw):
     """json.dumps output safe to embed inside an inline <script> element.
 
@@ -285,11 +312,21 @@ def _json_for_script(obj, **dumps_kw):
 
 
 def build_html(bundle):
+    guides = _has_guides(bundle)
     recs = _catalog_data(bundle)
-    domains = [{"code": c, "name": d["name"], "guide": _guide(d.get("guide"))}
-               for c, d in bundle["domains"].items()]
-    total = len(recs)
+    domains = [{"code": c, "name": d["name"]} for c, d in bundle["domains"].items()]
     out = HTML_TEMPLATE
+    if guides:
+        for dom, d in zip(domains, bundle["domains"].values()):
+            dom["guide"] = _guide(d.get("guide"))
+        for old, new in GUIDE_PATCHES:
+            if out.count(old) != 1:
+                raise RuntimeError(f"HTML template guide patch does not apply: {old!r}")
+            out = out.replace(old, new)
+    else:
+        for rec in recs:
+            rec.pop("category", None)
+    total = len(recs)
     out = out.replace("__VER__", html.escape(bundle["version"]))
     out = out.replace("__TOTAL__", str(total))
     out = out.replace("__NDOM__", str(len(domains)))
@@ -299,9 +336,10 @@ def build_html(bundle):
     blocks = {
         "__DATA__": _json_for_script(recs, sort_keys=True, separators=(",", ":")),
         "__DOMAINS__": _json_for_script(domains, separators=(",", ":")),
-        "__GUIDES__": _json_for_script(_guide_data(bundle), sort_keys=True,
-                                       separators=(",", ":")),
     }
+    if guides:
+        blocks["__GUIDES__"] = _json_for_script(_guide_data(bundle), sort_keys=True,
+                                                separators=(",", ":"))
     out = re.sub(r"__(?:DATA|DOMAINS|GUIDES)__", lambda m: blocks[m.group(0)], out)
     return out
 

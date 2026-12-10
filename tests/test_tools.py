@@ -1228,7 +1228,7 @@ class TestGuideFile(unittest.TestCase):
                 area.pop("category_guides", None)
         self.assertIsNone(build_guide.render_guide_tsv(bundle))
         # no guide file, so the menus name none
-        menus = build_bundle.build_menus(bundle)
+        menus = build_bundle.build_menus(bundle, build_guide.render_guide_tsv(bundle))
         self.assertNotIn("guide.tsv", menus)
         self.assertNotIn("Guide: ", menus)
         self.assertEqual(menus.splitlines()[:3],
@@ -1240,13 +1240,15 @@ class TestGuideFile(unittest.TestCase):
         base = json.load(open(os.path.join(ROOT, "build/ocrdb-0.6.0.json")))
         import build_guide
         self.assertIsNone(build_guide.render_guide_tsv(base))
-        self.assertNotIn("guide.tsv", build_bundle.build_menus(base))
+        self.assertNotIn("guide.tsv", build_bundle.build_menus(
+            base, build_guide.render_guide_tsv(base)))
 
     def test_guides_appear_in_catalog_and_menus(self):
         import build_catalog
+        import build_guide
         bundle = build_bundle.build_bundle(_real_docs(), "0.0.0-test")
         md = build_catalog.build_markdown(bundle)
-        menus = build_bundle.build_menus(bundle)
+        menus = build_bundle.build_menus(bundle, build_guide.render_guide_tsv(bundle))
         for dom in bundle["domains"].values():
             g = " ".join(dom["guide"].split())
             self.assertIn(g, md)
@@ -1293,3 +1295,107 @@ class TestGuideFile(unittest.TestCase):
             "SEC-A1": {"name": "cmd", "guide": "cat " + payload + " __DATA__"}})
         data = out.split("const DATA=", 1)[1].split(";\nconst DOMAINS=", 1)[0]
         self.assertEqual(json.loads(data)[0]["category"], "SEC-A1")
+
+    # -- review nits (seat review, APPROVE WITH NITS) --------------------------
+
+    _SYNTH = """domain: SEC
+name: security
+guide: Synthetic SEC guide.
+areas:
+  A:
+    name: injection
+    guide: Synthetic area guide.
+    categories:
+      1: command-execution
+    category_guides:
+      '1': Synthetic category guide for int-keyed category one.
+entries:
+  SEC-A1A:
+    name: synthetic-entry
+    default_severity: HIGH
+    status: active
+    provenance: [corpus]
+    definition: A synthetic entry.
+    criteria: Qualifies in this synthetic test only.
+"""
+
+    def _synth_main(self, tmp, text):
+        dom_dir = os.path.join(tmp, "domains")
+        os.makedirs(dom_dir, exist_ok=True)
+        with open(os.path.join(dom_dir, "sec.yml"), "w", encoding="utf-8") as fh:
+            fh.write(text)
+        out = os.path.join(tmp, "out")
+        err = io.StringIO()
+        from unittest import mock
+        # a one-domain synthetic catalog: domain-list parity is not under test
+        with redirect_stdout(io.StringIO()), redirect_stderr(err), \
+                mock.patch.object(build_bundle.validate_mod, "domain_parity_errors",
+                                  return_value=[]):
+            rc = build_bundle.main(["--version", "0.0.0-test", "--domains-dir", dom_dir,
+                                    "--out", out], enforce_release_root=False)
+        self.assertEqual(rc, 0, err.getvalue())
+        return os.path.join(out, "ocrdb-0.0.0-test-guide.tsv")
+
+    def test_int_keyed_yaml_category_still_finds_its_guide(self):
+        # YAML `1:` is an int key; JSON makes it "1". The guide is rendered from
+        # the shipped JSON, so the category guide row carries its text.
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self._synth_main(tmp, self._SYNTH)
+            with open(path, encoding="utf-8") as fh:
+                rows = {line.split("\t")[0]: line.split("\t") for line in fh.read().splitlines()}
+        self.assertEqual(rows["SEC-A1"], ["SEC-A1", "category", "Command execution",
+                                          "Synthetic category guide for int-keyed category one."])
+        self.assertEqual(rows["SEC-A1A"][1], "code")
+
+    def test_a_build_with_no_guides_removes_a_stale_guide_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self._synth_main(tmp, self._SYNTH)
+            self.assertTrue(os.path.isfile(path))
+            menus = os.path.join(tmp, "out", "ocrdb-0.0.0-test-menus.md")
+            self.assertIn("guide.tsv", open(menus, encoding="utf-8").read())
+            no_guides = "\n".join(line for line in self._SYNTH.splitlines()
+                                  if "guide" not in line.lower()
+                                  and "Synthetic category" not in line) + "\n"
+            self.assertEqual(self._synth_main(tmp, no_guides), path)
+            self.assertFalse(os.path.lexists(path))
+            self.assertNotIn("guide.tsv", open(menus, encoding="utf-8").read())
+
+    def test_matches_the_panopticon_golden_file(self):
+        # tests/fixtures/guide-bundle.panopticon-7ec7ac9c.tsv was produced by
+        # panopticon's render_guide_tsv (skill/scripts/ocrdb.py) at panopticon
+        # commit 7ec7ac9c from tests/fixtures/guide-bundle.json. Panopticon is the
+        # reference for this format: OCRDb's renderer must reproduce it byte for
+        # byte. The fixture has tabs and newlines in guides and names, a domain
+        # with no guides, a deprecated code, a code with no area, and categories
+        # 1/2/10 (numeric order, longest-prefix assignment).
+        import build_guide
+        fx = os.path.join(ROOT, "tests", "fixtures")
+        with open(os.path.join(fx, "guide-bundle.json"), encoding="utf-8") as fh:
+            bundle = json.load(fh)
+        with open(os.path.join(fx, "guide-bundle.panopticon-7ec7ac9c.tsv"), "rb") as fh:
+            golden = fh.read()
+        self.assertEqual(build_guide.render_guide_tsv(bundle).encode("utf-8"), golden)
+        # the fixture exercises what it claims: a deprecated code still gets a row
+        self.assertEqual(bundle["domains"]["AAA"]["entries"]["AAA-A1B"]["status"], "deprecated")
+        self.assertIn(b"AAA-A1B\tcode\tRetired code", golden)
+        self.assertIn(b"BBB\tdomain\tBravo\t\n", golden)
+
+    def test_html_without_guides_is_the_pre_guide_page(self):
+        # A catalog with no guides renders exactly as before guides existed: no
+        # GUIDES block, no guide styles, no category subheadings, and records
+        # without the category field.
+        import build_catalog
+        with open(os.path.join(ROOT, "build", "ocrdb-0.6.0.json"), encoding="utf-8") as fh:
+            base = json.load(fh)
+        out = build_catalog.build_html(base)
+        self.assertNotIn("GUIDES", out)
+        self.assertNotIn(".guide{", out)
+        self.assertNotIn('"h4"', out)
+        data = out.split("const DATA=", 1)[1].split(";\nconst DOMAINS=", 1)[0]
+        self.assertNotIn("category", json.loads(data)[0])
+        domains = out.split("const DOMAINS=", 1)[1].split(";\n", 1)[0]
+        self.assertEqual(sorted(json.loads(domains)[0]), ["code", "name"])
+        guided = build_catalog.build_html(build_bundle.build_bundle(_real_docs(), "0.0.0-test"))
+        self.assertIn("const GUIDES=", guided)
+        # a category subheading is drawn only where that category has a guide
+        self.assertIn("if(cg&&cg.guide){wrap.appendChild(el(\"h4\"", guided)

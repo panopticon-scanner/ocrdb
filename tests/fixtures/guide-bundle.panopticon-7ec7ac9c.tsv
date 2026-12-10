@@ -1,0 +1,15 @@
+AAA	domain	Alpha domain test	Alpha covers the first thing. Choose AAA-A for x.
+AAA-A	area	First area	Area A: categories 1 and 10.
+AAA-A1	category	One cat	AAA-A1A for one; AAA-A1B is deprecated.
+AAA-A1A	code	First code	HIGH (MEDIUM-CRITICAL)	see_also: AAA-A10A, BBB-A1A
+AAA-A1B	code	Retired code	LOW	see_also:
+AAA-A2	category	Two cat	
+AAA-A2A	code	Two code	INFO	see_also:
+AAA-A10	category	Ten cat	AAA-A10A only.
+AAA-A10A	code	Ten code	MEDIUM (MEDIUM-MEDIUM)	see_also: AAA-A1A
+AAA-B	area	Second area	
+AAA-B1	category	B one	Just B1.
+AAA-B1A	code	B code	LOW	see_also:
+AAA-C1A	code	Orphan code no area	MEDIUM	see_also:
+BBB	domain	Bravo	
+BBB-A1A	code	Bravo code	CRITICAL	see_also: AAA-A1A
