@@ -15,8 +15,9 @@ deterministic artifacts (byte-identical across runs — no timestamps):
     build/ocrdb-<ver>.sarif.json    SARIF 2.1.0 toolComponent taxonomy export
     build/ocrdb-<ver>-menus.md      Gate C menu form: one line per entry,
                                     `CODE name (SEV)` under area/category
-                                    headers, each with its guide — what
-                                    reviewer prompts embed
+                                    headers, plus the domain guide — what
+                                    reviewer prompts embed (area/category
+                                    guides live in the guide TSV)
     build/ocrdb-<ver>-guide.tsv     one TSV row per domain/area/category/code,
                                     hierarchical key first, with the guide
                                     text — agents grep it instead of loading
@@ -100,8 +101,11 @@ def _guide_line(text):
 
 
 def build_menus(bundle):
+    ver = bundle["version"]
     lines = ["# OCRDb menus — Gate C form (generated; do not edit)",
-             f"Version: {bundle['version']}", ""]
+             f"Version: {ver}",
+             f"Area and category guides: grep ocrdb-{ver}-guide.tsv by key, "
+             "e.g. '^COD-H'", ""]
     for dom_code, dom in bundle["domains"].items():
         lines.append(f"# MENU {dom_code} ({dom['name']})")
         if g := _guide_line(dom.get("guide")):
@@ -109,13 +113,8 @@ def build_menus(bundle):
         for ak in sorted(dom["areas"]):
             a = dom["areas"][ak]
             lines.append(f"## {dom_code}-{ak} {a['name']}")
-            if g := _guide_line(a.get("guide")):
-                lines.append(g)
-            cguides = a.get("category_guides") or {}
             for ck in sorted(a.get("categories") or {}):
                 lines.append(f"### {dom_code}-{ak}{ck} {a['categories'][ck]}")
-                if g := _guide_line(cguides.get(ck)):
-                    lines.append(g)
                 for code, e in dom["entries"].items():
                     if code.startswith(f"{dom_code}-{ak}{ck}") \
                             and e.get("status") == "active":

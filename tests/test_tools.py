@@ -1240,14 +1240,20 @@ class TestGuideFile(unittest.TestCase):
             for area in dom["areas"].values():
                 ag = " ".join(area["guide"].split())
                 self.assertIn(ag, md)
-                self.assertIn("Guide: " + ag, menus)
+                # menus are prompt-facing: domain guide only (owner 2026-10-27)
+                self.assertNotIn(ag, menus)
                 for cg in area["category_guides"].values():
-                    self.assertIn("Guide: " + " ".join(cg.split()), menus)
+                    cg = " ".join(cg.split())
+                    self.assertIn(cg, md)
+                    self.assertNotIn(cg, menus)
         # each guide sits under its own heading
         sec = bundle["domains"]["SEC"]
         self.assertIn("**SEC-A1 · command-execution**\n\n"
                       + " ".join(sec["areas"]["A"]["category_guides"]["1"].split()), md)
-        self.assertIn("### SEC-A1 command-execution\nGuide: ", menus)
+        self.assertIn("### SEC-A1 command-execution\nSEC-A1A ", menus)
+        self.assertEqual(menus.count("Guide: "), len(bundle["domains"]))
+        self.assertIn("Area and category guides: grep ocrdb-0.0.0-test-guide.tsv"
+                      " by key, e.g. '^COD-H'", menus.splitlines()[2])
 
     def test_html_carries_guides_and_keeps_script_breakout_escaped(self):
         import build_catalog
