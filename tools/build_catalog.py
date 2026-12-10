@@ -344,6 +344,15 @@ def build_html(bundle):
     return out
 
 
+def _atomic_write(path, text):
+    """Write `text` via a temp file in the same directory and os.replace, so an
+    interrupted run never leaves a half-written view (as build_bundle does)."""
+    tmp = f"{path}.tmp"
+    with open(tmp, "w", encoding="utf-8") as fh:
+        fh.write(text)
+    os.replace(tmp, path)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--bundle", required=True)
@@ -352,13 +361,16 @@ def main(argv=None):
     args = ap.parse_args(argv)
     with open(args.bundle, encoding="utf-8") as fh:
         bundle = json.load(fh)
+    # Render both views before writing either: a render failure (such as a
+    # GUIDE_PATCHES anchor that no longer applies) leaves the files on disk as
+    # they were.
+    md_text = build_markdown(bundle)
+    html_text = build_html(bundle)
     md_path = os.path.join(args.out, "CATALOG.md")
-    with open(md_path, "w", encoding="utf-8") as fh:
-        fh.write(build_markdown(bundle))
-    os.makedirs(args.html_out, exist_ok=True)
     html_path = os.path.join(args.html_out, f"ocrdb-{bundle['version']}.html")
-    with open(html_path, "w", encoding="utf-8") as fh:
-        fh.write(build_html(bundle))
+    _atomic_write(md_path, md_text)
+    os.makedirs(args.html_out, exist_ok=True)
+    _atomic_write(html_path, html_text)
     total = sum(len(d["entries"]) for d in bundle["domains"].values())
     print(f"catalog: {total} entries -> {md_path}, {html_path}")
     return 0

@@ -30,11 +30,14 @@ MEDIUM -> warning, LOW/INFO -> note.
 import argparse
 import json
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_guide  # noqa: E402
 import validate as validate_mod  # noqa: E402
+
+_VERSION_RE = re.compile(r"\d+\.\d+\.\d+(?:-[0-9A-Za-z.]+)?")
 
 SARIF_LEVEL = {"CRITICAL": "error", "HIGH": "error", "MEDIUM": "warning",
                "LOW": "note", "INFO": "note"}
@@ -146,6 +149,11 @@ def main(argv=None, *, enforce_release_root=True):
     ap.add_argument("--baseline", help="previous release bundle for the "
                                        "stability contract")
     args = ap.parse_args(argv)
+    # The version names every output path (and a stale guide file to remove):
+    # refuse anything but a plain semver before reading, writing or deleting.
+    if not _VERSION_RE.fullmatch(args.version) or ".." in args.version:
+        print(f"ERROR: --version {args.version!r} is not X.Y.Z[-pre]", file=sys.stderr)
+        return 2
 
     # Refuse to build from a catalog outside the repository's own domains/, so a
     # provisional/candidate skeleton can never enter a shipped bundle (§4).

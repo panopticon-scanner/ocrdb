@@ -1388,6 +1388,9 @@ entries:
         with open(os.path.join(ROOT, "build", "ocrdb-0.6.0.json"), encoding="utf-8") as fh:
             base = json.load(fh)
         out = build_catalog.build_html(base)
+        with open(os.path.join(ROOT, "build", "ocrdb-0.6.0.html"), encoding="utf-8",
+                  newline="") as fh:
+            self.assertEqual(out, fh.read())  # the committed 0.6.0 page, byte for byte
         self.assertNotIn("GUIDES", out)
         self.assertNotIn(".guide{", out)
         self.assertNotIn('"h4"', out)
@@ -1399,3 +1402,44 @@ entries:
         self.assertIn("const GUIDES=", guided)
         # a category subheading is drawn only where that category has a guide
         self.assertIn("if(cg&&cg.guide){wrap.appendChild(el(\"h4\"", guided)
+
+    def test_a_broken_guide_patch_leaves_the_views_on_disk_untouched(self):
+        import build_catalog
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as tmp:
+            bundle = os.path.join(tmp, "b.json")
+            with open(bundle, "w", encoding="utf-8") as fh:
+                json.dump(build_bundle.build_bundle(_real_docs(), "0.0.0-test"), fh)
+            html_path = os.path.join(tmp, "ocrdb-0.0.0-test.html")
+            md_path = os.path.join(tmp, "CATALOG.md")
+            for path in (html_path, md_path):
+                with open(path, "w", encoding="utf-8") as fh:
+                    fh.write("old view\n")
+            broken = [("anchor that is not in the template", "x")]
+            with mock.patch.object(build_catalog, "GUIDE_PATCHES", broken), \
+                    redirect_stdout(io.StringIO()):
+                with self.assertRaises(RuntimeError):
+                    build_catalog.main(["--bundle", bundle, "--out", tmp,
+                                        "--html-out", tmp])
+            for path in (html_path, md_path):
+                with open(path, encoding="utf-8") as fh:
+                    self.assertEqual(fh.read(), "old view\n", path)
+            self.assertEqual(sorted(os.listdir(tmp)),
+                             ["CATALOG.md", "b.json", "ocrdb-0.0.0-test.html"])
+
+    def test_build_refuses_a_version_that_is_not_semver(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = os.path.join(tmp, "out")
+            os.makedirs(out)
+            victim = os.path.join(tmp, "x-guide.tsv")
+            with open(victim, "w") as fh:
+                fh.write("keep\n")
+            for bad in ("../../x", "/x", "../x", "0.7.0/../x", "0.7", "0.7.0..1", "0.7.0-a/b"):
+                err = io.StringIO()
+                with redirect_stdout(io.StringIO()), redirect_stderr(err):
+                    rc = build_bundle.main(["--version", bad, "--domains-dir",
+                                            os.path.join(ROOT, "domains"), "--out", out])
+                self.assertNotEqual(rc, 0, bad)
+                self.assertIn("not X.Y.Z", err.getvalue(), bad)
+            self.assertEqual(os.listdir(out), [])
+            self.assertTrue(os.path.isfile(victim))
