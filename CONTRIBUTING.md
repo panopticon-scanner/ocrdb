@@ -64,10 +64,13 @@ come as a direct PR without an issue.
 ## Development
 
 ```bash
-pip install pyyaml
-python3 tools/validate.py                       # schema + single-homing + budgets
-python3 -m unittest discover -s tests           # or: python3 -m pytest tests/ -q
+make setup      # once: a .venv with PyYAML
+make check      # validate + tests + catalog, as CI runs them
 ```
+
+`make lint` is `tools/validate.py` (schema, single-homing, budgets), `make test` the test suite,
+and `make catalog` checks that no published file under `build/` has changed since `main`, and
+that the newest release's generated files match its bundle.
 
 Building a release bundle (maintainers):
 
@@ -77,8 +80,8 @@ python3 tools/build_catalog.py --bundle build/ocrdb-<X.Y.Z>.json --out . --html-
 ```
 
 A PR must keep `validate.py` at **0 errors**, the test suite green, and — for catalog
-changes — the stability check clean against the previous release bundle. The `validate`
-GitHub check runs both on every PR and must pass before merge.
+changes — the stability check clean against the previous release bundle. The
+`check / required` GitHub check runs all of it on every PR and must pass before merge.
 
 ## Licensing
 

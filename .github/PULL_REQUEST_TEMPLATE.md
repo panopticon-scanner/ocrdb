@@ -6,8 +6,8 @@
 
 ## Checklist
 
-- [ ] `python3 tools/validate.py` passes (**0 errors**).
-- [ ] Tests pass (`python3 -m unittest discover -s tests`).
+- [ ] `make check` passes: the catalog validates with **0 errors**, the tests pass, and no
+      published file under `build/` has changed (`make setup` once first).
 - [ ] **Catalog changes only:** built with `--baseline build/ocrdb-<prev>.json`; the
       prior codes stay byte-identical on `name`/`default_severity` (stability contract).
 - [ ] **New codes:** single-homed, carry `criteria` (qualification + nearest-neighbor
