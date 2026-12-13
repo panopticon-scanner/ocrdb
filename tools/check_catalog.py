@@ -3,13 +3,16 @@
 matches what it is generated from.
 
 Usage:
+    python3 tools/check_catalog.py --base auto     # what `make catalog` runs
     python3 tools/check_catalog.py --base <git ref>
 
 Two checks, both read-only:
 
-1. Published files never change. Every file under build/ at ``--base`` (main, or
-   on a push to main the commit before it) must be in the checkout, byte for
-   byte. New files are always allowed: that is how a release adds itself.
+1. Published files never change. Every file under build/ at the base must be in
+   the checkout, byte for byte. With ``--base auto`` the base is the commit this
+   one was made on (``auto_base``): in CI, the first parent of the commit under
+   test (main as it was when a pull request's merge was built, or main before a
+   push); on a person's machine, where the branch left main. New files are always allowed: that is how a release adds itself.
    A code may still change between releases until 1.0 (CONTRIBUTING.md); what may
    not change is a file a release already shipped.
 
@@ -43,6 +46,32 @@ def git(root, *args):
     return proc.stdout
 
 
+def auto_base(root, event=None, main_ref="FETCH_HEAD"):
+    """The commit published files are read from, for `--base auto`.
+
+    In CI (`event` is GitHub's event name) the commit under test is a pull
+    request's merge or a commit on main, and its first parent is main as it stood
+    when that commit was made. The shared workflow's checkout holds one commit, so
+    history is deepened by one first; a clone that is not shallow is never made
+    shallow (`--deepen` runs only on a shallow one).
+
+    On a person's machine, main is fetched (`main_ref` is what that fetch left)
+    and the base is where this branch left it, so a release merged to main since
+    then is not read as a published file that went missing. On main itself, it is
+    the commit before."""
+    def text(*args):
+        return git(root, *args).decode().strip()
+    if event in ("pull_request", "push"):
+        if text("rev-parse", "--is-shallow-repository") == "true":
+            git(root, "fetch", "--quiet", "--no-tags", "--deepen=1", "origin")
+        return text("rev-parse", "HEAD^1")
+    if main_ref == "FETCH_HEAD":
+        git(root, "fetch", "--quiet", "--no-tags", "origin", "main")
+    head, main = text("rev-parse", "HEAD"), text("rev-parse", main_ref)
+    base = text("merge-base", head, main)
+    return text("rev-parse", "HEAD^1") if base == head else base
+
+
 def published_problems(root, base):
     """Every file under build/ at `base` that is missing or different here."""
     names = git(root, "ls-tree", "-r", "-z", "--name-only", base, "--", "build/").split(b"\0")
@@ -54,7 +83,8 @@ def published_problems(root, base):
             with open(path, "rb") as fh:
                 actual = fh.read()
         except FileNotFoundError:
-            problems.append("%s: published, and now missing" % os.fsdecode(name))
+            problems.append("%s: published, and now missing (if main has a newer release, "
+                            "bring main into this branch)" % os.fsdecode(name))
             continue
         if actual != expected:
             problems.append("%s: published, and now changed" % os.fsdecode(name))
@@ -100,11 +130,14 @@ def generated_problems(root, bundle_name):
 
 def main(argv=None, root=ROOT):
     ap = argparse.ArgumentParser()
-    ap.add_argument("--base", required=True, help="the commit published files are read from")
+    ap.add_argument("--base", required=True,
+                    help="the commit published files are read from, or `auto`")
     args = ap.parse_args(argv)
     try:
+        base = (auto_base(root, os.environ.get("GITHUB_EVENT_NAME"))
+                if args.base == "auto" else args.base)
         bundle_name = newest_bundle(root)
-        problems = published_problems(root, args.base) + generated_problems(root, bundle_name)
+        problems = published_problems(root, base) + generated_problems(root, bundle_name)
     except (RuntimeError, OSError, ValueError, KeyError) as exc:
         print("catalog: could not check: %s" % exc, file=sys.stderr)
         return 2
@@ -113,7 +146,7 @@ def main(argv=None, root=ROOT):
     if problems:
         return 1
     print("catalog: published files unchanged since %s; %s and its generated files agree"
-          % (args.base, bundle_name))
+          % (base, bundle_name))
     return 0
 
 

@@ -21,9 +21,6 @@ test: ## The tests
 	$(PY) -m unittest discover -s tests
 
 catalog: ## Published files unchanged since main; generated files match the newest bundle
-	@git fetch --quiet --no-tags --depth=2 origin main
-	@base=FETCH_HEAD; \
-	if [ "$$(git rev-parse HEAD)" = "$$(git rev-parse FETCH_HEAD)" ]; then base=FETCH_HEAD^; fi; \
-	$(PY) tools/check_catalog.py --base "$$(git rev-parse $$base)"
+	$(PY) tools/check_catalog.py --base auto
 
 check: lint test catalog ## Everything CI runs through make

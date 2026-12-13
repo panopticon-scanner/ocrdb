@@ -35,9 +35,9 @@ class _Repo(unittest.TestCase):
             shutil.copy(os.path.join(ROOT, "build", name), os.path.join(self.root, "build"))
         shutil.copy(os.path.join(ROOT, "CATALOG.md"), self.root)
         _git(self.root, "init", "-q")
-        _git(self.root, "-c", "user.name=t", "-c", "user.email=t@example.invalid",
+        _git(self.root, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false",
              "add", ".")
-        _git(self.root, "-c", "user.name=t", "-c", "user.email=t@example.invalid",
+        _git(self.root, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false",
              "commit", "-q", "-m", "base")
 
     def run_check(self):
@@ -83,7 +83,7 @@ class TestGeneratedFilesMatchTheirBundle(_Repo):
         # check speaks.
         _git(self.root, "checkout", "-q", "--orphan", "empty")
         _git(self.root, "rm", "-q", "-r", "--cached", ".")
-        _git(self.root, "-c", "user.name=t", "-c", "user.email=t@example.invalid",
+        _git(self.root, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false",
              "commit", "-q", "--allow-empty", "-m", "empty")
 
     def test_each_generated_file_is_checked(self):
@@ -115,6 +115,63 @@ class TestGeneratedFilesMatchTheirBundle(_Repo):
         code, err = self.run_check()
         self.assertEqual(1, code)
         self.assertIn("CATALOG.md: missing", err)
+
+
+class TestTheBaseIsTheCommitThisOneWasMadeOn(unittest.TestCase):
+    """`--base auto` (`check_catalog.auto_base`): in CI the first parent of the commit
+    under test; on a person's machine, where the branch left main."""
+
+    def setUp(self):
+        self.root = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.root)
+        _git(self.root, "init", "-q", "-b", "main")
+        self.first = self.commit("first")
+
+    def commit(self, message):
+        _git(self.root, "-c", "user.name=t", "-c", "user.email=t@example.invalid",
+             "-c", "commit.gpgsign=false", "commit", "-q", "--allow-empty", "-m", message)
+        return self.head()
+
+    def head(self, ref="HEAD"):
+        out = subprocess.run(["git", "rev-parse", ref], cwd=self.root, check=True,  # nosec B603 B607
+                             capture_output=True, text=True)
+        return out.stdout.strip()
+
+    def test_a_pull_request_merge_reads_main_as_it_was(self):
+        # GitHub's merge commit: first parent main, second the branch.
+        _git(self.root, "checkout", "-q", "-b", "topic")
+        branch = self.commit("branch work")
+        _git(self.root, "checkout", "-q", "main")
+        main = self.commit("main moved")
+        _git(self.root, "-c", "user.name=t", "-c", "user.email=t@example.invalid",
+             "-c", "commit.gpgsign=false", "merge", "-q", "--no-ff", "-m", "merge", branch)
+        self.assertEqual(main, check_catalog.auto_base(self.root, "pull_request"))
+
+    def test_a_push_to_main_reads_the_commit_before(self):
+        second = self.commit("second")
+        self.commit("third")
+        self.assertEqual(second, check_catalog.auto_base(self.root, "push"))
+
+    def test_a_branch_behind_main_reads_where_it_left_main(self):
+        # A release merged to main after the branch was cut is not "missing" here.
+        _git(self.root, "checkout", "-q", "-b", "topic")
+        self.commit("branch work")
+        _git(self.root, "checkout", "-q", "main")
+        self.commit("a release")
+        _git(self.root, "checkout", "-q", "topic")
+        self.assertEqual(self.first, check_catalog.auto_base(self.root, None, "main"))
+
+    def test_on_main_itself_reads_the_commit_before(self):
+        second = self.commit("second")
+        self.assertEqual(self.first, check_catalog.auto_base(self.root, None, "main"))
+        self.assertNotEqual(second, check_catalog.auto_base(self.root, None, "main"))
+
+    def test_a_full_clone_is_never_made_shallow(self):
+        self.commit("second")
+        check_catalog.auto_base(self.root, "push")
+        out = subprocess.run(["git", "rev-parse", "--is-shallow-repository"], cwd=self.root,  # nosec B603 B607
+                             check=True, capture_output=True, text=True)
+        self.assertEqual("false", out.stdout.strip())
 
 
 class TestWhatCannotBeChecked(_Repo):

@@ -70,7 +70,9 @@ make check      # validate + tests + catalog, as CI runs them
 
 `make lint` is `tools/validate.py` (schema, single-homing, budgets), `make test` the test suite,
 and `make catalog` checks that no published file under `build/` has changed since `main`, and
-that the newest release's generated files match its bundle.
+that the newest release's generated files match its bundle. A release's files never change once
+on `main`, so a change to `build_catalog.py` or `build_bundle.py` that alters their output ships
+with the next release PR.
 
 Building a release bundle (maintainers):
 
