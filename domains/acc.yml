@@ -87,7 +87,7 @@ areas:
 entries:
   ACC-A1A:
     name: icon-only-control-missing-accessible-name
-    default_severity: HIGH
+    default_severity: SEVERE
     status: active
     provenance:
     - corpus
