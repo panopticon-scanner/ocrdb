@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   check:
-    uses: The-Beamish-Society/.github/.github/workflows/check.yml@945ba4d687bb1ffb2d33e68a929a7f0977cc49a8  # v1.0.0
+    uses: The-Beamish-Society/.github/.github/workflows/check.yml@5de12d1402fff50cb84402b90b12717981f283dd  # v1.1.0
     with:
       checks: '["lint", "test", "catalog"]'
       python: '["3.11", "3.15"]'
