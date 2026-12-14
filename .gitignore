@@ -10,3 +10,5 @@ scratch/
 # (local-only; no trailing slash so the rule matches the symlink itself)
 docs/plans
 docs/specs
+
+.venv/

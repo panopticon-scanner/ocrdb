@@ -26,7 +26,11 @@ Both are generated from `domains/` by `tools/build_catalog.py` (run at each rele
 - `domains/` — the taxonomy content (source of truth)
 - `build/` — generated per release: JSON bundle, SARIF taxonomy export, Gate C menus, catalog HTML
 - `build/ocrdb-<ver>-guide.tsv` — (0.7.0+) one tab-separated row per domain, area, category and code, hierarchical key first, with the guide text: review agents grep it for the rows they need rather than load the whole catalog
-- `tools/` — `validate.py`, `build_bundle.py`, `build_guide.py`, `build_catalog.py` (Python 3 stdlib + PyYAML)
+- `tools/` — `validate.py`, `build_bundle.py`, `build_guide.py`, `build_catalog.py` (Python 3 stdlib + PyYAML), and `check_catalog.py`
+
+`make setup` once, then `make check`, verifies everything CI checks: the catalog validates, the
+tests pass, no published file under `build/` has changed, and the newest release's generated
+files match its bundle. `make help` lists the rest.
 
 First consumer: [panopticon](https://github.com/panopticon-scanner/panopticon) (5.0).
 
