@@ -6,6 +6,7 @@ correctness, architecture, tests, and quality — with stable identifiers
 OWASP ASVS 5.0 mappings cover 48 of the 87 SEC codes and one DAT code. ASVS is a
 web-application security standard, so most data and operations codes have no ASVS
 requirement to map to. OWASP Top 10 for Agentic Applications mappings cover 6 of the 16 AGT codes.
+WCAG 2.2 success criteria are listed on 10 of the 11 ACC codes.
 ISO-5055 measures (security, reliability, performance efficiency, maintainability) are set on 58 codes.
 They are derived from each code's `cwe` through CISQ's published list of the ISO/IEC 5055
 measures (<https://www.it-cisq.org/coding-rules/>, read 2026-12-24). They have not been

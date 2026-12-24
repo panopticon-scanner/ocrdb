@@ -92,6 +92,8 @@ entries:
     provenance:
     - corpus
     recurrence: 52
+    wcag:
+    - '4.1.2'
     criteria: Qualifies when an operable control (button, link, toggle, menu trigger), typically icon-only or
       graphic, exposes no programmatic accessible name (no text content, aria-label, aria-labelledby or title
       that the accessible-name computation resolves), so a screen-reader user hears only its role and cannot identify
@@ -130,6 +132,8 @@ entries:
     provenance:
     - corpus
     recurrence: 20
+    wcag:
+    - '1.1.1'
     criteria: >-
       Qualifies when non-text content (image, icon, chart, media) conveys
       information but exposes no text alternative, so assistive-technology
@@ -167,6 +171,8 @@ entries:
       expanded, checked or current state only visually, with no aria-pressed, aria-selected, aria-expanded, aria-checked,
       aria-current or native equivalent, so screen-reader users cannot tell the control's state (WCAG 4.1.2 Name,
       Role, Value).
+    wcag:
+    - '4.1.2'
     criteria: Qualifies when an operable control has a state that changes (on or off, selected, expanded, current
       page) and the state is conveyed only by a visual cue (style, icon, position) with no programmatic state
       attribute or native element that carries it. Evidence names the control, the visual state cue, and the missing
@@ -230,6 +236,9 @@ entries:
     provenance:
     - corpus
     recurrence: 32
+    wcag:
+    - '2.1.1'
+    - '4.1.2'
     criteria: Qualifies when a div, span or other non-interactive element is wired as a control (click handler)
       without a native element or the full ARIA pattern (role, tabindex=0, and Enter/Space key handling), so keyboard
       and assistive-technology users cannot reach, identify or operate it, violating WCAG 2.1.1 Keyboard and 4.1.2
@@ -261,6 +270,8 @@ entries:
     provenance:
     - corpus
     recurrence: 18
+    wcag:
+    - '2.4.7'
     criteria: >-
       Qualifies when the keyboard focus indicator is removed (e.g.
       outline:none) with no visible replacement, so keyboard users cannot see
@@ -295,6 +306,8 @@ entries:
     definition: 'A native or focusable control is taken out of keyboard reach or operation: tabindex=-1 on an
       operable control, a control shown only on pointer hover, a visually hidden input with no focusable proxy,
       a pointer-only event handler, or drag-only interaction with no keyboard alternative (WCAG 2.1.1 Keyboard).'
+    wcag:
+    - '2.1.1'
     criteria: Qualifies when a control built from a native or focusable element cannot be reached with Tab or
       activated with Enter or Space (or the widget's documented keys), and the same view offers no equivalent
       keyboard path. Evidence names the control and the mechanism that removes it from the tab order or makes
@@ -320,6 +333,10 @@ entries:
     provenance:
     - corpus
     recurrence: 22
+    wcag:
+    - '1.3.1'
+    - '3.3.2'
+    - '4.1.2'
     criteria: Qualifies when a form input (input, select, textarea, custom field) has no programmatically
       associated label (no <label for>/wrapping label, aria-label or aria-labelledby), so assistive technology
       cannot reliably announce the field's purpose, violating WCAG 1.3.1 and 4.1.2; includes a visible label
@@ -353,6 +370,8 @@ entries:
     provenance:
     - corpus
     recurrence: 10
+    wcag:
+    - '4.1.3'
     criteria: Qualifies when a dynamic status change (validation error, toast, async result, loading completion)
       is rendered into the DOM without a live region (aria-live, role=status or role=alert) and without moving
       focus to it, so screen-reader users are never notified, violating WCAG 4.1.3 Status Messages. Evidence
@@ -384,6 +403,8 @@ entries:
     provenance:
     - corpus
     recurrence: 11
+    wcag:
+    - '1.4.1'
     criteria: Qualifies when colour is the only visual means of conveying information, indicating an action, prompting
       a response or distinguishing an element (e.g. red-only error text, a link distinguished from body text only
       by hue, selection shown only by colour), so users who cannot perceive the colour lose the information, violating
@@ -411,6 +432,8 @@ entries:
     provenance:
     - corpus
     recurrence: 9
+    wcag:
+    - '2.3.3'
     criteria: Qualifies when non-essential animation triggered by interaction or page state (transitions,
       parallax, scroll-linked or zoom/slide motion) runs without honouring the user's reduced-motion preference
       (prefers-reduced-motion), risking discomfort for motion-sensitive users, per WCAG 2.3.3 Animation from

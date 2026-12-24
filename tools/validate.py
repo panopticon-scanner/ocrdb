@@ -67,6 +67,8 @@ CWE_RE = re.compile(r"^CWE-\d+$")
 OWASP_KEYS = {"top10_2025", "asvs", "agentic_2026"}
 OWASP_TOP10_RE = re.compile(r"^A(0[1-9]|10)$")
 OWASP_ASI_RE = re.compile(r"^ASI(0[1-9]|10)$")
+# `wcag`: WCAG 2.2 success-criterion numbers, <principle>.<guideline>.<criterion>.
+WCAG_SC_RE = re.compile(r"^[1-4]\.[1-9]\d?\.[1-9]\d?$")
 ASVS_RE = re.compile(r"^v\d+\.\d+\.\d+-\d+\.\d+\.\d+$")
 # `iso5055_measure` is DERIVED from `cwe` through CISQ's published list of the
 # ISO/IEC 5055 measures (tools/iso5055_cisq.json, SCHEMA "`iso5055_measure`"),
@@ -276,6 +278,21 @@ def iso5055_errors(ctx, entry, lists):
     return []
 
 
+def wcag_errors(ctx, entry):
+    """Shape of an entry's `wcag` list (WCAG 2.2 success criteria), or []."""
+    if "wcag" not in entry:
+        return []
+    scs = entry["wcag"]
+    if not isinstance(scs, list) or not scs:
+        return [f"{ctx}: wcag must be a non-empty list"]
+    errors = [f"{ctx}: wcag entry {sc!r} must be a WCAG success criterion "
+              "'<principle>.<guideline>.<criterion>' string, e.g. '4.1.2'"
+              for sc in scs if not (isinstance(sc, str) and WCAG_SC_RE.match(sc))]
+    if len(set(map(str, scs))) != len(scs):
+        errors.append(f"{ctx}: wcag repeats a success criterion")
+    return errors
+
+
 def owasp_errors(ctx, entry):
     """Shape of an entry's `owasp` crosswalk, or [] when it has none."""
     if "owasp" not in entry:
@@ -412,6 +429,7 @@ def validate_schema(docs, iso5055_lists=None):
                 errors.append(f"{ctx}: character {e['character']!r} not in {sorted(CHARACTERS)}")
             errors.extend(owasp_errors(ctx, e))
             errors.extend(iso5055_errors(ctx, e, iso5055_lists))
+            errors.extend(wcag_errors(ctx, e))
             for w in e.get("cwe") or []:
                 if not (isinstance(w, str) and CWE_RE.match(w)):
                     errors.append(f"{ctx}: cwe {w!r} must be a 'CWE-<n>' string")
