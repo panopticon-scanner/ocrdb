@@ -44,4 +44,4 @@ First consumer: [panopticon](https://github.com/panopticon-scanner/panopticon) (
 
 ## License
 
-Taxonomy content: **CC BY-SA 4.0** (share-alike). Tooling (`tools/`): MIT. See [`LICENSE`](LICENSE).
+Taxonomy content: **CC BY-SA 4.0** (share-alike). Tooling (`tools/`): MIT, except `tools/iso5055_cisq.json`, which records CISQ's list for attribution and derivation. See [`LICENSE`](LICENSE).

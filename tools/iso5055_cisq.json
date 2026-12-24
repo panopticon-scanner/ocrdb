@@ -2,7 +2,7 @@
   "title": "ISO/IEC 5055 measure CWE lists, as published by CISQ",
   "source": "https://www.it-cisq.org/coding-rules/",
   "source_page_title": "CODE QUALITY RULES - CISQ",
-  "source_notice": "Copyright 2022, Object Management Group, Inc.",
+  "source_notice": "Copyright © 2022, Object Management Group, Inc.",
   "read": "2026-12-24",
   "note": "Parents with their contributing (child) weaknesses, as the page lists them. CISQ's ISO 5055 page states the OMG ASCQM and ISO/IEC 5055:2021 standards are identical. Not checked against the ISO/IEC 5055 text itself (paywalled; the OMG copy was unreachable). The measure derived from it is a characteristic-level label, not a claim of ISO conformance.",
   "measures": {

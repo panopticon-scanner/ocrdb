@@ -819,7 +819,7 @@ class TestIso5055Derivation(unittest.TestCase):
     def test_the_data_file_names_its_source(self):
         self.assertEqual(self.data["source"], "https://www.it-cisq.org/coding-rules/")
         self.assertEqual(self.data["source_notice"],
-                         "Copyright 2022, Object Management Group, Inc.")
+                         "Copyright © 2022, Object Management Group, Inc.")
         self.assertRegex(self.data["read"], r"^\d{4}-\d{2}-\d{2}$")
         self.assertIn("not a claim of ISO conformance", self.data["note"])
 
