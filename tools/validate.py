@@ -62,6 +62,12 @@ INCUBATING = True
 PRIOR_ART_BUDGET = 0.25
 
 CWE_RE = re.compile(r"^CWE-\d+$")
+# `owasp` crosswalk keys (SCHEMA "`owasp`"): the edition rides in the key, so a
+# mapping never has to guess which numbering an ID belongs to.
+OWASP_KEYS = {"top10_2025", "asvs", "agentic_2026"}
+OWASP_TOP10_RE = re.compile(r"^A(0[1-9]|10)$")
+OWASP_ASI_RE = re.compile(r"^ASI(0[1-9]|10)$")
+ASVS_RE = re.compile(r"^v\d+\.\d+\.\d+-\d+\.\d+\.\d+$")
 AUTOMATED_BY_RE = re.compile(r"^[a-z0-9_-]+:[A-Za-z0-9._@/+-]+$")
 NAME_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 SEVERITIES = {"INFO", "LOW", "MEDIUM", "HIGH", "CRITICAL"}
@@ -228,6 +234,35 @@ def severity_range_errors(ctx, default, rng):
     return errors
 
 
+def owasp_errors(ctx, entry):
+    """Shape of an entry's `owasp` crosswalk, or [] when it has none."""
+    if "owasp" not in entry:
+        return []
+    ow = entry["owasp"]
+    if not isinstance(ow, dict) or not ow:
+        return [f"{ctx}: owasp must be a non-empty mapping"]
+    errors = [f"{ctx}: owasp key {k!r} not in {sorted(OWASP_KEYS)}"
+              for k in ow if k not in OWASP_KEYS]
+    if "top10_2025" in ow and not (isinstance(ow["top10_2025"], str)
+                                   and OWASP_TOP10_RE.match(ow["top10_2025"])):
+        errors.append(f"{ctx}: owasp.top10_2025 {ow['top10_2025']!r} must be one of "
+                      "A01-A10")
+    for key, rx, form in (("agentic_2026", OWASP_ASI_RE, "ASI01-ASI10"),
+                          ("asvs", ASVS_RE, "'v<ver>-<ch>.<sec>.<req>'")):
+        if key not in ow:
+            continue
+        ids = ow[key]
+        if not isinstance(ids, list) or not ids:
+            errors.append(f"{ctx}: owasp.{key} must be a non-empty list")
+            continue
+        for i in ids:
+            if not (isinstance(i, str) and rx.match(i)):
+                errors.append(f"{ctx}: owasp.{key} entry {i!r} must be {form}")
+        if len(set(map(str, ids))) != len(ids):
+            errors.append(f"{ctx}: owasp.{key} repeats an ID")
+    return errors
+
+
 def validate_schema(docs):
     errors, warnings = [], []
     all_codes = {}
@@ -331,6 +366,7 @@ def validate_schema(docs):
                 errors.append(f"{ctx}: superseded_by on a non-deprecated entry")
             if "character" in e and e["character"] not in CHARACTERS:
                 errors.append(f"{ctx}: character {e['character']!r} not in {sorted(CHARACTERS)}")
+            errors.extend(owasp_errors(ctx, e))
             for w in e.get("cwe") or []:
                 if not (isinstance(w, str) and CWE_RE.match(w)):
                     errors.append(f"{ctx}: cwe {w!r} must be a 'CWE-<n>' string")

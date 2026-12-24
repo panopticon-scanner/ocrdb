@@ -684,6 +684,67 @@ class TestNewValidateChecks(unittest.TestCase):
         self.assertTrue(any("default_severity" in e for e in errs), errs)
 
 
+class TestOwaspCrosswalk(unittest.TestCase):
+    """The `owasp` crosswalk shape (#50): known keys only, IDs in each edition's form."""
+
+    def _errs(self, owasp):
+        return validate.owasp_errors("SEC-A1A", {"owasp": owasp})
+
+    def test_absent_is_clean(self):
+        self.assertEqual(validate.owasp_errors("SEC-A1A", {}), [])
+
+    def test_a_well_formed_crosswalk_is_clean(self):
+        self.assertEqual(self._errs({"top10_2025": "A03", "asvs": ["v5.0.0-1.2.5"],
+                                     "agentic_2026": ["ASI01", "ASI10"]}), [])
+
+    def test_the_mapping_must_be_a_non_empty_mapping(self):
+        for bad in ({}, [], "ASI01", None):
+            self.assertTrue(any("non-empty mapping" in e for e in self._errs(bad)), bad)
+
+    def test_an_unknown_key_is_refused(self):
+        errs = self._errs({"agentic": ["ASI01"]})
+        self.assertTrue(any("owasp key 'agentic'" in e for e in errs), errs)
+
+    def test_agentic_ids_must_be_asi01_to_asi10(self):
+        for bad in ("ASI00", "ASI11", "ASI1", "asi01", "LLM01", 1):
+            errs = self._errs({"agentic_2026": [bad]})
+            self.assertTrue(any("ASI01-ASI10" in e for e in errs), (bad, errs))
+
+    def test_agentic_must_be_a_non_empty_list_without_repeats(self):
+        for bad in ([], "ASI01", None):
+            errs = self._errs({"agentic_2026": bad})
+            self.assertTrue(any("non-empty list" in e for e in errs), (bad, errs))
+        errs = self._errs({"agentic_2026": ["ASI02", "ASI02"]})
+        self.assertTrue(any("repeats" in e for e in errs), errs)
+
+    def test_top10_and_asvs_shapes(self):
+        self.assertTrue(any("A01-A10" in e for e in self._errs({"top10_2025": "A11"})))
+        self.assertTrue(any("A01-A10" in e for e in self._errs({"top10_2025": ["A03"]})))
+        self.assertTrue(any("v<ver>" in e for e in self._errs({"asvs": ["3.2.1"]})))
+
+    def test_the_agt_crosswalk_is_the_decided_one(self):
+        # #50: each AGT code was decided, mapped or not. Unmapped codes have no
+        # `owasp` key at all, so a later change to either set is a visible edit.
+        _, _, codes = validate.validate_schema(_real_docs())
+        agt = {c: (e.get("owasp") or {}).get("agentic_2026")
+               for c, e in codes.items() if c.startswith("AGT-")}
+        self.assertEqual(agt, {
+            "AGT-A1A": ["ASI01"], "AGT-A1B": ["ASI01"],
+            "AGT-B1A": None, "AGT-B1B": ["ASI02", "ASI09"],
+            "AGT-B1C": ["ASI02"], "AGT-B1D": ["ASI02"],
+            "AGT-C1A": None, "AGT-C1B": None, "AGT-C1C": None, "AGT-C1D": None,
+            "AGT-D1A": None, "AGT-D1B": None, "AGT-D1C": None,
+            "AGT-E1A": None, "AGT-E1B": ["ASI02"], "AGT-F1A": None})
+        self.assertFalse(any("owasp" in e for c, e in codes.items()
+                             if c.startswith("AGT-") and agt[c] is None))
+
+    def test_the_schema_walk_reports_it(self):
+        d = TestValidateSyntheticErrors()._base_doc()
+        d["x.yml"]["entries"]["SEC-A1A"]["owasp"] = {"agentic_2026": ["ASI11"]}
+        errs = validate.validate_schema(d)[0]
+        self.assertTrue(any("SEC-A1A" in e and "ASI01-ASI10" in e for e in errs), errs)
+
+
 class TestDatExpansion(unittest.TestCase):
     def _dat(self):
         import validate
