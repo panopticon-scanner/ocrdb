@@ -222,6 +222,10 @@ entries:
     recurrence: 11
     cwe:
     - CWE-772
+    iso5055_measure:
+    - security
+    - reliability
+    - performance-efficiency
     examples:
     - File opened without a context manager; handle never explicitly closed, relying on GC
     - json.load(open(...)) pattern never closes the underlying file handle
@@ -258,6 +262,10 @@ entries:
     recurrence: 13
     cwe:
     - CWE-401
+    iso5055_measure:
+    - security
+    - reliability
+    - performance-efficiency
     definition: A heap allocation or owned native object (a buffer, struct, image, converter, argv array, native
       handle wrapper) is not freed on an early return, a throw or an error branch, or its owning pointer is overwritten
       before release, so each pass through that path leaks it.
@@ -295,6 +303,9 @@ entries:
     recurrence: 10
     cwe:
     - CWE-416
+    iso5055_measure:
+    - security
+    - reliability
     definition: 'A pointer, reference, iterator, view or captured raw handle is used after the object it refers
       to has been freed, destroyed or moved: a queued callback holding a freed object, a pointer into a destroyed
       temporary, a buffer released while still in use. The result is memory corruption, a crash, or reading another
@@ -370,6 +381,9 @@ entries:
     cwe:
     - CWE-787
     - CWE-120
+    iso5055_measure:
+    - security
+    - reliability
     examples:
     - Unsafe code writes user_input.len() bytes into a fixed 8-byte buffer with no bounds check
     criteria: Qualifies when code writes into a fixed-size buffer a number of bytes taken from input or a
@@ -434,6 +448,8 @@ entries:
     recurrence: 3
     cwe:
     - CWE-129
+    iso5055_measure:
+    - security
     examples:
     - Missing bounds check on argv access
     - min() called on a potentially empty sequence in _max_severity
@@ -564,6 +580,8 @@ entries:
     recurrence: 1
     cwe:
     - CWE-476
+    iso5055_measure:
+    - reliability
     examples:
     - .get(key, default) + .startswith() crashes on an explicit JSON null, silently dropping the record instead
       of handling it
@@ -1636,6 +1654,8 @@ entries:
     recurrence: 3
     cwe:
     - CWE-704
+    iso5055_measure:
+    - reliability
     examples:
     - derive_evidence() returns 'verified_by' as inconsistent types across return paths
     - location.line_start is emitted as a string instead of an integer
@@ -1925,6 +1945,9 @@ entries:
     recurrence: 30
     cwe:
     - CWE-835
+    iso5055_measure:
+    - security
+    - reliability
     definition: A loop, recursion or retry outside an AI agent loop has no guaranteed progress or exit (a step
       of zero, a cursor never advanced, a cycle in the traversed structure, no break after success), so for some
       reachable input it never terminates and hangs the caller.
@@ -2157,6 +2180,9 @@ entries:
     cwe:
     - CWE-457
     - CWE-908
+    iso5055_measure:
+    - security
+    - reliability
     definition: A local or member variable is assigned only on some control-flow or constructor paths, or an inner
       declaration shadows the outer one, and another path reads it first, giving UnboundLocalError, undefined,
       an indeterminate C or C++ value, or a stale outer value.
@@ -2501,6 +2527,8 @@ entries:
     - gap-review
     cwe:
     - CWE-833
+    iso5055_measure:
+    - reliability
     criteria: Qualifies when two or more code paths acquire the same locks (mutexes, DB row locks, file locks)
       in different orders, or a path re-acquires a non-reentrant lock it already holds, so concurrent execution
       can block forever. Evidence names the locks and the two acquisition orders. A blocking call that stalls
@@ -2639,6 +2667,9 @@ entries:
     - gap-review
     cwe:
     - CWE-543
+    iso5055_measure:
+    - security
+    - reliability
     criteria: Qualifies when a value is created on first use (a singleton, a cached client, a module-level
       lazy global) by a check-if-unset then set step with no lock or once-guard, so concurrent first callers
       can each create it, or one can see a partly built instance. Evidence names the lazy site and the concurrent
@@ -2902,6 +2933,9 @@ entries:
     - gap-review
     cwe:
     - CWE-681
+    iso5055_measure:
+    - security
+    - reliability
     criteria: Qualifies when monetary amounts are stored, summed, or compared as binary floating point (float,
       double, JS number used for fractional currency), so rounding error builds up into wrong totals or failed
       equality. Evidence names the money value and the arithmetic. A database column type that cannot hold
@@ -2960,6 +2994,9 @@ entries:
     - gap-review
     cwe:
     - CWE-681
+    iso5055_measure:
+    - security
+    - reliability
     criteria: Qualifies when a numeric value is converted to a representation that cannot hold it exactly
       (a 64-bit integer through a JSON or JS double, a decimal through float, a high-precision value through
       a narrower float) and the code goes on to rely on the exact value. Evidence names the conversion and
@@ -3017,6 +3054,9 @@ entries:
     recurrence: 12
     cwe:
     - CWE-369
+    iso5055_measure:
+    - security
+    - reliability
     definition: A division or modulo uses a divisor that can be zero, unchecked or behind a guard that lets zero
       through (an equality test, an empty count), so the result is a crash, a NaN, or an infinity that spreads
       into later values.
@@ -3258,6 +3298,9 @@ entries:
     cwe:
     - CWE-570
     - CWE-571
+    iso5055_measure:
+    - security
+    - maintainability
     definition: 'A branch condition can only ever take one value, so one branch is dead and the other always runs:
       identical or contradictory operands, a type test on the wrong object, a function reference tested instead
       of called, or a comparison between incompatible kinds or against a value that never occurs.'
@@ -3292,6 +3335,9 @@ entries:
     recurrence: 16
     cwe:
     - CWE-783
+    iso5055_measure:
+    - security
+    - maintainability
     definition: 'Operator precedence or grouping differs from what the author meant, so the expression computes
       a different value or predicate: == binding tighter than &, a ternary absorbing a concatenation, Python and/or
       applied to query-builder expressions, an ungrouped OR in a query builder.'

@@ -909,6 +909,8 @@ entries:
     recurrence: 2
     cwe:
     - CWE-789
+    iso5055_measure:
+    - security
     examples:
     - qBittorrent reads fastresume file with readFile(-1) unbounded into memory
     - PrusaSlicer loadvector allocates from an unbounded file-supplied element count

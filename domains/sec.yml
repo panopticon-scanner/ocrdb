@@ -179,6 +179,8 @@ entries:
     cwe:
     - CWE-78
     - CWE-88
+    iso5055_measure:
+    - security
     examples:
     - OS Command Injection via Unquoted Shell Variable
     - Command Injection via Unquoted Docker Build Arguments
@@ -220,6 +222,8 @@ entries:
     cwe:
     - CWE-78
     - CWE-88
+    iso5055_measure:
+    - security
     examples:
     - subprocess call - check for execution of untrusted input.
     - Consider possible security implications associated with the subprocess module.
@@ -284,6 +288,8 @@ entries:
     recurrence: 4
     cwe:
     - CWE-502
+    iso5055_measure:
+    - security
     examples:
     - Insecure deserialization of untrusted CBOR and YAML input
     - 'Known vulnerable code pattern: Unsafe deserialization of untrusted input'
@@ -317,6 +323,8 @@ entries:
     recurrence: 4
     cwe:
     - CWE-89
+    iso5055_measure:
+    - security
     examples:
     - SQL injection via string concatenation with user input
     - 'Known vulnerable code pattern: SQL injection via string concatenation'
@@ -351,6 +359,8 @@ entries:
     cwe:
     - CWE-611
     - CWE-776
+    iso5055_measure:
+    - security
     owasp:
       asvs:
       - v5.0.0-1.5.1
@@ -382,6 +392,8 @@ entries:
     recurrence: 6
     cwe:
     - CWE-611
+    iso5055_measure:
+    - security
     examples:
     - Using xml.etree.ElementTree to parse untrusted XML data is known to be vulnerable to XML attacks.
     - XML External Entity (XXE) Injection in XML Parsing
@@ -410,6 +422,8 @@ entries:
     cwe:
     - CWE-90
     - CWE-943
+    iso5055_measure:
+    - security
     definition: An untrusted value is interpolated without context-correct escaping into a non-SQL query or filter
       language (LDAP, a SCIM filter, SPARQL, GraphQL, JMESPath, a full-text MATCH expression, a NoSQL operator
       object), so its metacharacters change the query's meaning.
@@ -474,6 +488,8 @@ entries:
     cwe:
     - CWE-79
     - CWE-601
+    iso5055_measure:
+    - security
     examples:
     - Unrestricted URL Scheme in Reference Links
     owasp:
@@ -508,6 +524,8 @@ entries:
     cwe:
     - CWE-79
     - CWE-116
+    iso5055_measure:
+    - security
     examples:
     - Unescaped attribute-context interpolation of finding.evidence.citation_quality enables stored HTML/script injection
     - Unescaped provenance.confirmation_status enables HTML attribute-injection XSS in generated reports
@@ -736,6 +754,8 @@ entries:
     recurrence: 4
     cwe:
     - CWE-798
+    iso5055_measure:
+    - security
     owasp:
       asvs:
       - v5.0.0-13.3.1
@@ -808,6 +828,8 @@ entries:
     cwe:
     - CWE-259
     - CWE-798
+    iso5055_measure:
+    - security
     examples:
     - 'Possible hardcoded password: ''gate-pass'''
     - 'Known vulnerable code pattern: Hardcoded secrets in source code'
@@ -1232,6 +1254,8 @@ entries:
     cwe:
     - CWE-276
     - CWE-732
+    iso5055_measure:
+    - security
     definition: A file, directory or shared-memory segment holding secrets, or data a privileged process later
       trusts, is created or rewritten with the default umask or a broad mode (0644, 0666, 0777), so other local
       users can read or tamper with it.
@@ -1614,6 +1638,8 @@ entries:
     cwe:
     - CWE-778
     - CWE-223
+    iso5055_measure:
+    - security
     criteria: >-
       Qualifies when a sensitive action (fund transfer, privilege change, data
       export, deletion) executes with no audit record written at all. If the
@@ -1672,6 +1698,8 @@ entries:
     recurrence: 7
     cwe:
     - CWE-22
+    iso5055_measure:
+    - security
     examples:
     - Path Traversal via Unvalidated FIXTURE_ROOT Environment Variable
     - Path traversal via unsanitized file path
@@ -2138,6 +2166,8 @@ entries:
     cwe:
     - CWE-248
     - CWE-755
+    iso5055_measure:
+    - reliability
     examples:
     - Unhandled ValueError in line number conversion from XML attributes
     - Unguarded XML Parsing Causes Crash on Malformed Output
@@ -2181,6 +2211,8 @@ entries:
     cwe:
     - CWE-390
     - CWE-703
+    iso5055_measure:
+    - reliability
     examples:
     - An auth or permission check's verification error is caught and swallowed, so a request that should be rejected proceeds authorized
     - A signature or token-validation exception is silently discarded, so an invalid signature is treated as valid
@@ -2288,6 +2320,8 @@ entries:
     recurrence: 6
     cwe:
     - CWE-778
+    iso5055_measure:
+    - security
     examples:
     - SpotBugs adapter silently no-ops (zero findings, exit 0) when compiled classes are absent
     - dependency-check silently falls back to a stale, unrefreshed vulnerability DB when NVD_API_KEY is unset
