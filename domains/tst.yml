@@ -1109,6 +1109,8 @@ entries:
     cwe:
     - CWE-561
     - CWE-1041
+    iso5055_measure:
+    - maintainability
     examples:
     - File/class name references a non-existent 'cs' scope and duplicates test_rust_integration.py
     criteria: Qualifies when a test file, class, or module name refers to a scope, language, or unit it does
@@ -1463,6 +1465,8 @@ entries:
     recurrence: 6
     cwe:
     - CWE-561
+    iso5055_measure:
+    - maintainability
     examples:
     - Fixture file vulnerable-python/requirements.txt exists but is unused by specified tests
     - tests/fixtures/semgrep.sarif is an orphaned fixture with no consuming test
@@ -1858,6 +1862,8 @@ entries:
     cwe:
     - CWE-710
     - CWE-1041
+    iso5055_measure:
+    - maintainability
     examples:
     - All 18-43 test files inject the skill directory via sys.path.insert(0, ...) at module level instead of relying
       on an installable package
@@ -1888,6 +1894,8 @@ entries:
     recurrence: 4
     cwe:
     - CWE-1041
+    iso5055_measure:
+    - maintainability
     examples:
     - FIXTURE_ROOT is redefined identically across every integration test file (Java, C#, Ruby, Rust) instead of
       a shared fixture module
@@ -1968,6 +1976,8 @@ entries:
     recurrence: 2
     cwe:
     - CWE-1041
+    iso5055_measure:
+    - maintainability
     examples:
     - The subprocess timeout value 300 is hardcoded identically as a literal in test assertions across a dozen adapter
       test files

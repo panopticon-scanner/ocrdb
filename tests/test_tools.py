@@ -805,6 +805,68 @@ class TestOwaspCrosswalk(unittest.TestCase):
         self.assertTrue(any("SEC-A1A" in e and "ASI01-ASI10" in e for e in errs), errs)
 
 
+class TestIso5055Derivation(unittest.TestCase):
+    """#50 item 3: `iso5055_measure` is derived from `cwe` through CISQ's list."""
+
+    def setUp(self):
+        self.lists = validate.iso5055_cwes()
+        with open(validate.ISO5055_DATA, encoding="utf-8") as fh:
+            self.data = json.load(fh)
+
+    def _errs(self, **entry):
+        return validate.iso5055_errors("SEC-A1A", entry, self.lists)
+
+    def test_the_data_file_names_its_source(self):
+        self.assertEqual(self.data["source"], "https://www.it-cisq.org/coding-rules/")
+        self.assertEqual(self.data["source_notice"],
+                         "Copyright 2022, Object Management Group, Inc.")
+        self.assertRegex(self.data["read"], r"^\d{4}-\d{2}-\d{2}$")
+        self.assertIn("not a claim of ISO conformance", self.data["note"])
+
+    def test_every_mitre_1305_parent_is_in_the_cisq_list(self):
+        # The cross-check: a later CISQ edit that drops a parent MITRE still
+        # lists is noticed here, not silently derived away.
+        for m, view in self.data["cross_check"]["measures"].items():
+            missing = set(view["members"]) - set(self.data["measures"][m])
+            self.assertEqual(missing, set(), (m, view["category"]))
+
+    def test_children_count_as_their_measure(self):
+        self.assertEqual(validate.derived_iso5055(["CWE-78"], self.lists), ["security"])
+        self.assertEqual(validate.derived_iso5055(["CWE-401"], self.lists),
+                         ["security", "reliability", "performance-efficiency"])
+
+    def test_no_tree_walking_beyond_the_list(self):
+        # CWE-1427 (prompt injection) is a child of CWE-77 in the CWE tree, but
+        # CISQ does not list it: exact ids only.
+        self.assertEqual(validate.derived_iso5055(["CWE-1427"], self.lists), [])
+
+    def test_a_matching_cwe_requires_the_measure(self):
+        errs = self._errs(cwe=["CWE-89"])
+        self.assertTrue(any("missing" in e and "security" in e for e in errs), errs)
+
+    def test_a_measure_without_a_matching_cwe_is_refused(self):
+        errs = self._errs(cwe=["CWE-1427"], iso5055_measure=["security"])
+        self.assertTrue(any("remove the field" in e for e in errs), errs)
+        errs = self._errs(iso5055_measure=["security"])
+        self.assertTrue(any("remove the field" in e for e in errs), errs)
+
+    def test_the_measure_must_be_exact_and_in_order(self):
+        self.assertEqual(self._errs(cwe=["CWE-401"], iso5055_measure=[
+            "security", "reliability", "performance-efficiency"]), [])
+        self.assertTrue(self._errs(cwe=["CWE-401"], iso5055_measure=["security"]))
+        self.assertTrue(self._errs(cwe=["CWE-401"], iso5055_measure=[
+            "reliability", "security", "performance-efficiency"]))
+
+    def test_the_vocabulary_is_enforced(self):
+        for bad in (["efficiency"], ["Security"], [], "security"):
+            self.assertTrue(self._errs(cwe=["CWE-89"], iso5055_measure=bad), bad)
+
+    def test_the_catalog_derives_58_codes(self):
+        _, _, codes = validate.validate_schema(_real_docs())
+        carrying = {c for c, e in codes.items() if "iso5055_measure" in e}
+        self.assertEqual(len(carrying), 58)
+
+
 class TestDatExpansion(unittest.TestCase):
     def _dat(self):
         import validate
@@ -1109,7 +1171,8 @@ class TestToolingCoverageGaps(unittest.TestCase):
                             validate.validate_schema(
                                 self._entry_docs(recurrence=0))[0]))
         ok = validate.validate_schema(self._entry_docs(
-            character="opportunity", cwe=["CWE-79"], recurrence=3))[0]
+            character="opportunity", cwe=["CWE-79"], iso5055_measure=["security"],
+            recurrence=3))[0]
         self.assertFalse(any(("character" in e or "cwe" in e or "recurrence" in e)
                              for e in ok), ok)
 

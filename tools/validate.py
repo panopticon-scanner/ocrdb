@@ -68,6 +68,13 @@ OWASP_KEYS = {"top10_2025", "asvs", "agentic_2026"}
 OWASP_TOP10_RE = re.compile(r"^A(0[1-9]|10)$")
 OWASP_ASI_RE = re.compile(r"^ASI(0[1-9]|10)$")
 ASVS_RE = re.compile(r"^v\d+\.\d+\.\d+-\d+\.\d+\.\d+$")
+# `iso5055_measure` is DERIVED from `cwe` through CISQ's published list of the
+# ISO/IEC 5055 measures (tools/iso5055_cisq.json, SCHEMA "`iso5055_measure`"),
+# in this order. It is checked both ways so the two fields cannot drift.
+ISO5055_MEASURES = ("security", "reliability", "performance-efficiency",
+                    "maintainability")
+ISO5055_DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                            "iso5055_cisq.json")
 AUTOMATED_BY_RE = re.compile(r"^[a-z0-9_-]+:[A-Za-z0-9._@/+-]+$")
 NAME_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 SEVERITIES = {"INFO", "LOW", "MEDIUM", "HIGH", "CRITICAL"}
@@ -234,6 +241,41 @@ def severity_range_errors(ctx, default, rng):
     return errors
 
 
+def iso5055_cwes(path=ISO5055_DATA):
+    """`{measure: set of CWE ids}`: each measure's parents and contributing
+    children from the committed CISQ list."""
+    with open(path, encoding="utf-8") as fh:
+        measures = json.load(fh)["measures"]
+    if tuple(measures) != ISO5055_MEASURES:
+        raise ValueError(f"{path}: measures must be {list(ISO5055_MEASURES)}")
+    return {m: set(tree) | {c for kids in tree.values() for c in kids}
+            for m, tree in measures.items()}
+
+
+def derived_iso5055(cwes, lists):
+    """The measures a `cwe` list derives to, by exact CWE id, in vocabulary order."""
+    have = set(cwes or [])
+    return [m for m in ISO5055_MEASURES if have & lists[m]]
+
+
+def iso5055_errors(ctx, entry, lists):
+    """`iso5055_measure` must be exactly what the entry's `cwe` derives to."""
+    want = derived_iso5055(entry.get("cwe"), lists)
+    if "iso5055_measure" not in entry:
+        return ([f"{ctx}: iso5055_measure missing: cwe derives {want} through "
+                 "the CISQ list (tools/iso5055_cisq.json)"] if want else [])
+    got = entry["iso5055_measure"]
+    if not isinstance(got, list) or not got:
+        return [f"{ctx}: iso5055_measure must be a non-empty list"]
+    bad = [m for m in got if m not in ISO5055_MEASURES]
+    if bad:
+        return [f"{ctx}: iso5055_measure {bad!r} not in {list(ISO5055_MEASURES)}"]
+    if got != want:
+        return [f"{ctx}: iso5055_measure {got} is not what cwe derives through the "
+                f"CISQ list: {want or 'nothing (remove the field)'}"]
+    return []
+
+
 def owasp_errors(ctx, entry):
     """Shape of an entry's `owasp` crosswalk, or [] when it has none."""
     if "owasp" not in entry:
@@ -263,8 +305,10 @@ def owasp_errors(ctx, entry):
     return errors
 
 
-def validate_schema(docs):
+def validate_schema(docs, iso5055_lists=None):
     errors, warnings = [], []
+    if iso5055_lists is None:
+        iso5055_lists = iso5055_cwes()
     all_codes = {}
     names_by_domain = {}
     domains_seen = {}
@@ -367,6 +411,7 @@ def validate_schema(docs):
             if "character" in e and e["character"] not in CHARACTERS:
                 errors.append(f"{ctx}: character {e['character']!r} not in {sorted(CHARACTERS)}")
             errors.extend(owasp_errors(ctx, e))
+            errors.extend(iso5055_errors(ctx, e, iso5055_lists))
             for w in e.get("cwe") or []:
                 if not (isinstance(w, str) and CWE_RE.match(w)):
                     errors.append(f"{ctx}: cwe {w!r} must be a 'CWE-<n>' string")

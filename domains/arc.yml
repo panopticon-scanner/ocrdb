@@ -252,6 +252,8 @@ entries:
     recurrence: 5
     cwe:
     - CWE-1047
+    iso5055_measure:
+    - maintainability
     examples:
     - Circular module dependency between dispatch.py and orchestrator.py held together only by a deferred import
     - Tool adapter registration tightly coupled at module load time
@@ -372,6 +374,8 @@ entries:
     recurrence: 7
     cwe:
     - CWE-1041
+    iso5055_measure:
+    - maintainability
     examples:
     - gh-retry-with-backoff and ledger-persistence logic reimplemented independently in three separate scripts
     - Finding-construction boilerplate copy-pasted across nine tool adapters instead of one shared builder in base.py
@@ -404,6 +408,8 @@ entries:
     recurrence: 5
     cwe:
     - CWE-1041
+    iso5055_measure:
+    - maintainability
     examples:
     - Role-to-filename mappings defined in two places (ROLE_FILES and AGENT_NAME) with no single source of truth
     - dispatch-plan*.json glob duplicated verbatim across two functions with a documented history of drifting apart
@@ -499,6 +505,8 @@ entries:
     cwe:
     - CWE-390
     - CWE-392
+    iso5055_measure:
+    - reliability
     examples:
     - Unregistered tool output formats silently skip instead of raising or logging
     - Generic host model resolution returns None instead of a diagnosable error when a host/role has no mapping
@@ -747,6 +755,8 @@ entries:
     recurrence: 2
     cwe:
     - CWE-1047
+    iso5055_measure:
+    - maintainability
     examples:
     - Dockerfile.fixtures builds FROM panopticon-tools:latest, so a failed tools build silently breaks fixture validation
     criteria: Qualifies when one image or build artifact is built FROM another mutable in-repo artifact (a
@@ -878,6 +888,8 @@ entries:
     recurrence: 3
     cwe:
     - CWE-732
+    iso5055_measure:
+    - security
     examples:
     - 'ci.yml is the only in-scope workflow with no explicit least-privilege permissions: block, unlike codeql.yml/security.yml/docker-publish.yml'
     criteria: Qualifies when a CI workflow omits the explicit least-privilege permissions block that its sibling
@@ -933,6 +945,8 @@ entries:
     recurrence: 2
     cwe:
     - CWE-390
+    iso5055_measure:
+    - reliability
     examples:
     - security.yml silently falls back to a local docker build if pulling the pre-built panopticon-tools image fails,
       masking incomplete publishes
@@ -960,6 +974,8 @@ entries:
     recurrence: 2
     cwe:
     - CWE-392
+    iso5055_measure:
+    - reliability
     examples:
     - 'The merge job''s build-provenance attestation step runs with continue-on-error: true, so a failed attestation
       is silently accepted'
@@ -1107,6 +1123,8 @@ entries:
     recurrence: 1
     cwe:
     - CWE-1041
+    iso5055_measure:
+    - maintainability
     examples:
     - Fan-out coverage is derived from multiple independent sources that could disagree with no reconciliation step
     criteria: Qualifies when one runtime fact (coverage, counts, status) is computed independently from two
@@ -1212,6 +1230,9 @@ entries:
     recurrence: 2
     cwe:
     - CWE-662
+    iso5055_measure:
+    - security
+    - reliability
     examples:
     - No defined coordination mechanism exists between lens_sweep and panel_review agents despite both writing to
       shared state
@@ -1672,6 +1693,8 @@ entries:
     recurrence: 1
     cwe:
     - CWE-778
+    iso5055_measure:
+    - security
     examples:
     - meta.tool_policy_mode audit field excludes scout and advisor from enforcement accounting despite their equal
       exposure to the same policy

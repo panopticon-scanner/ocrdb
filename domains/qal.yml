@@ -335,6 +335,8 @@ entries:
     recurrence: 11
     cwe:
     - CWE-1041
+    iso5055_measure:
+    - maintainability
     examples:
     - '`scripts.evidence` imported twice under two different aliases (`evidence` and `ev`) in the same file, used
       inconsistently across classes'
@@ -777,6 +779,8 @@ entries:
     recurrence: 7
     cwe:
     - CWE-1041
+    iso5055_measure:
+    - maintainability
     examples:
     - run_tools()'s legacy-SARIF and Phase-1-adapter dispatch blocks duplicate ~20 lines of subprocess invoke/error-handling
       logic
@@ -806,6 +810,8 @@ entries:
     recurrence: 8
     cwe:
     - CWE-1041
+    iso5055_measure:
+    - maintainability
     criteria: Qualifies per-instance when the same constant is defined in two or more places and should be unified
       — the finding is the duplicate definitions themselves. When the hazard is the STRUCTURAL lack of a canonical
       owner that a proper fix must establish (an ownership / aliasing change), that is ARC-A5A. A dead, unimported
@@ -835,6 +841,8 @@ entries:
     recurrence: 10
     cwe:
     - CWE-1041
+    iso5055_measure:
+    - maintainability
     examples:
     - load_ledger() and record() are nearly identical, copy-pasted across file_fixmes.py and file_issues.py
     - _severity_class and _panel_class implement the exact same strip/lowercase transform, differing only in a CSS-class
@@ -865,6 +873,8 @@ entries:
     recurrence: 2
     cwe:
     - CWE-561
+    iso5055_measure:
+    - maintainability
     examples:
     - Ruff's `[tool.ruff.lint.pydocstyle] convention = "google"` is dead configuration because the "D" rule set
       that would consume it is never selected
@@ -894,6 +904,8 @@ entries:
     cwe:
     - CWE-561
     - CWE-1041
+    iso5055_measure:
+    - maintainability
     examples:
     - base.py declares ID_RE, an unused, stricter duplicate of the canonical finding-ID regex actually used in synthesize.py;
       nothing imports or calls it
@@ -921,6 +933,8 @@ entries:
     recurrence: 4
     cwe:
     - CWE-561
+    iso5055_measure:
+    - maintainability
     examples:
     - '"eslint" stays registered in ADAPTERS as a LegacySarifAdapter after being explicitly retired in the module''s
       own comments'
@@ -1379,6 +1393,8 @@ entries:
     - gap-review
     cwe:
     - CWE-778
+    iso5055_measure:
+    - security
     criteria: Qualifies when a log or diagnostic message omits the identifying context (entity id, path, input,
       operation) needed to act on it. A message naming the wrong cause is COD-B2B. An error with no log at
       all is OPS-E1A. Adding context that is PII or a credential is SEC-B4A or SEC-B2B. An inconsistent message-prefix
