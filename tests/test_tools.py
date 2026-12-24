@@ -1,3 +1,4 @@
+import contextlib
 import copy
 import glob
 import io
@@ -938,8 +939,13 @@ class TestStandardsCheck(unittest.TestCase):
         import check_standards
         self.cs = check_standards
 
-    def _named(self, line):
-        return [name for name, rx, _ in self.cs.REGISTRY if rx.search(line)]
+    def _named(self, text):
+        flat, _lines = self.cs.collapsed(text)
+        return [name for name, rx, _ in self.cs.REGISTRY if rx.search(flat)]
+
+    def _report(self, text, codes=None):
+        return [(n, name) for _fn, n, name, _f in self.cs.problems(
+            {"README.md": text}, codes or {})]
 
     def test_the_registry_is_pinned(self):
         self.assertEqual([(n, ".".join(p)) for n, _, p in self.cs.REGISTRY], [
@@ -954,6 +960,49 @@ class TestStandardsCheck(unittest.TestCase):
         for top10 in ("the OWASP Top 10:2025 field", "OWASP Top 10 categories",
                       "Top 10:2025 A03"):
             self.assertEqual(self._named(top10), ["OWASP Top 10:2025"], top10)
+
+    def test_a_capital_for_is_still_the_agentic_list(self):
+        self.assertEqual(self._named("OWASP Top 10 For Agentic Applications"),
+                         ["OWASP Top 10 for Agentic Applications"])
+
+    def test_a_name_wrapped_across_lines_is_found_on_its_first_line(self):
+        self.assertEqual(self._report("intro\nthe OWASP Top 10\nfor Agentic Applications\n"),
+                         [(2, "OWASP Top 10 for Agentic Applications")])
+        self.assertEqual(self._report("x\nTop 10 for Agentic\n  Applications here\n"),
+                         [(2, "OWASP Top 10 for Agentic Applications")])
+        self.assertEqual(self._report("a\nb ISO/IEC\n5055 c\n"), [(2, "ISO/IEC 5055")])
+
+    def test_spelled_out_names(self):
+        self.assertEqual(self._named("the Application Security Verification Standard"),
+                         ["OWASP ASVS"])
+        self.assertEqual(self._named("Web Content Accessibility Guidelines 2.2"), ["WCAG"])
+        self.assertEqual(self._named("ISO5055"), ["ISO/IEC 5055"])
+
+    def test_a_nested_field_is_read_to_its_last_key(self):
+        # `owasp.asvs` is carried; `owasp.top10_2025` is not, though both sit
+        # under `owasp`: the lookup must reach the last key.
+        codes = {"SEC-A1A": {"status": "active", "owasp": {"asvs": ["v5.0.0-1.2.5"]}}}
+        self.assertEqual(self._report("OWASP Top 10:2025 and ASVS\n", codes),
+                         [(1, "OWASP Top 10:2025")])
+
+    def test_main_exits_1_on_a_planted_mention_and_0_when_clean(self):
+        entry = ("domain: ACC\nname: accessibility\nareas:\n  A:\n    name: a\n"
+                 "    categories:\n      1: c\nentries:\n  ACC-A1A:\n    name: e\n"
+                 "    default_severity: LOW\n    status: active\n"
+                 "    provenance: [corpus]\n    wcag: ['4.1.2']\n")
+        for readme, want in (("Cites WCAG only.\n", 0), ("Cites WCAG and\nCWE.\n", 1)):
+            with tempfile.TemporaryDirectory() as tmp:
+                os.makedirs(os.path.join(tmp, "domains"))
+                with open(os.path.join(tmp, "domains", "acc.yml"), "w") as fh:
+                    fh.write(entry)
+                for fn, text in (("README.md", readme), ("CHANGELOG.md", "# Changelog\n")):
+                    with open(os.path.join(tmp, fn), "w") as fh:
+                        fh.write(text)
+                with contextlib.redirect_stdout(io.StringIO()), \
+                        contextlib.redirect_stderr(io.StringIO()) as err:
+                    self.assertEqual(self.cs.main([], root=tmp), want, readme)
+                if want:
+                    self.assertIn("README.md:2: names CWE", err.getvalue())
 
     def test_iso5055_spellings(self):
         for line in ("ISO-5055 measures", "ISO/IEC 5055:2021", "ISO 5055"):

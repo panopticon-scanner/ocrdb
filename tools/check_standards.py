@@ -6,10 +6,18 @@ crosswalks no code carried) must be carried by at least one active code, in the
 field the registry below names for it. A file, line and standard are named for
 each one that is not.
 
+Names are matched across line breaks: each file is read with every run of
+whitespace collapsed to one space, and each match is mapped back to the line it
+starts on, so a hard-wrapped "ISO/IEC\n5055" is still found.
+
 Standards the docs cite only as references, with no field (OpenSSF as a
 provenance tag, 12-Factor, SRE, Unicode, GDPR) and formats (SARIF) are not
 crosswalks and are not in the registry. Adding a crosswalk field means adding
 its row; tests/test_tools.py pins the registry.
+
+"OWASP Top 10" not followed by "for" counts as Top 10:2025, so another OWASP
+Top 10 list or edition ("CI/CD Security Risks", "2021") is read as it too until
+that field is populated. That is deliberately conservative.
 
 Usage:
     python3 tools/check_standards.py
@@ -31,14 +39,17 @@ DOCS = ("README.md", "CHANGELOG.md")
 # a following "for".
 REGISTRY = (
     ("CWE", re.compile(r"\bCWE\b"), ("cwe",)),
-    ("OWASP ASVS", re.compile(r"\bASVS\b"), ("owasp", "asvs")),
+    ("OWASP ASVS",
+     re.compile(r"\bASVS\b|\bApplication Security Verification Standard\b"),
+     ("owasp", "asvs")),
     ("OWASP Top 10 for Agentic Applications",
-     re.compile(r"\bTop 10 for Agentic Applications\b"), ("owasp", "agentic_2026")),
+     re.compile(r"\bTop 10 (?i:for) Agentic Applications\b"), ("owasp", "agentic_2026")),
     ("OWASP Top 10:2025",
-     re.compile(r"\bOWASP Top 10\b(?!\s+for\b)|\bTop 10:\s?2025\b"),
+     re.compile(r"\bOWASP Top 10\b(?!\s+(?i:for)\b)|\bTop 10:\s?2025\b"),
      ("owasp", "top10_2025")),
-    ("ISO/IEC 5055", re.compile(r"\bISO(?:/IEC)?[- ]5055\b"), ("iso5055_measure",)),
-    ("WCAG", re.compile(r"\bWCAG\b"), ("wcag",)),
+    ("ISO/IEC 5055", re.compile(r"\bISO(?:/IEC)?[- ]?5055\b"), ("iso5055_measure",)),
+    ("WCAG", re.compile(r"\bWCAG\b|\bWeb Content Accessibility Guidelines\b"),
+     ("wcag",)),
 )
 
 
@@ -58,24 +69,48 @@ def carried(codes):
             if any(_field(e, path) for e in active)}
 
 
+def collapsed(text):
+    """`text` with each whitespace run as one space, and for each kept character
+    the line (1-based) of the original it came from."""
+    out, lines, line, in_space = [], [], 1, False
+    for ch in text:
+        if ch.isspace():
+            if not in_space:
+                out.append(" ")
+                lines.append(line)
+            in_space = True
+        else:
+            out.append(ch)
+            lines.append(line)
+            in_space = False
+        if ch == "\n":
+            line += 1
+    return "".join(out), lines
+
+
 def problems(texts, codes):
-    """`(file, line number, standard, field)` for each named but uncarried standard."""
+    """`(file, line number, standard, field)` for each named but uncarried
+    standard, in file and line order, one per name and line."""
     have = carried(codes)
     out = []
     for fn, text in texts.items():
-        for n, line in enumerate(text.splitlines(), 1):
-            for name, rx, path in REGISTRY:
-                if name not in have and rx.search(line):
-                    out.append((fn, n, name, ".".join(path)))
+        flat, lines = collapsed(text)
+        found = set()
+        for name, rx, path in REGISTRY:
+            if name in have:
+                continue
+            for m in rx.finditer(flat):
+                found.add((lines[m.start()], name, ".".join(path)))
+        out.extend((fn, n, name, field) for n, name, field in sorted(found))
     return out
 
 
-def main(argv=None):
+def main(argv=None, root=ROOT):
     texts = {}
     for fn in DOCS:
-        with open(os.path.join(ROOT, fn), encoding="utf-8") as fh:
+        with open(os.path.join(root, fn), encoding="utf-8") as fh:
             texts[fn] = fh.read()
-    docs = validate.load_domains(os.path.join(ROOT, "domains"))
+    docs = validate.load_domains(os.path.join(root, "domains"))
     _errors, _warnings, codes = validate.validate_schema(docs)
     found = problems(texts, codes)
     for fn, n, name, field in found:
