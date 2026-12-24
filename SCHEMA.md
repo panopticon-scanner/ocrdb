@@ -82,7 +82,7 @@ A crosswalk to OWASP projects, one key per project edition, so an ID never has t
 wrong numbering. Every key is optional; a code with no match has no key, never an empty list.
 
 - `top10_2025` — one OWASP Top 10:2025 category, `A01`–`A10`.
-- `asvs` — a list of OWASP ASVS requirements, each cited with its ASVS version: `v<version>-<chapter>.<section>.<requirement>`, e.g. `v5.0.0-1.2.5`.
+- `asvs` — a list of OWASP ASVS requirements, each cited with its ASVS version: `v<version>-<chapter>.<section>.<requirement>`, e.g. `v5.0.0-1.2.5` (the form ASVS itself recommends, "How to Reference ASVS Requirements"). Source: *OWASP Application Security Verification Standard 5.0.0* (May 2025, CC BY-SA 4.0). A requirement is listed only when its text verifies exactly the control whose absence is this defect. A code that names several cases lists one requirement per case it covers, and a case with no exact requirement leaves only that case uncovered. A heuristic code maps like its demonstrated form.
 - `agentic_2026` — a list of entries from the *OWASP Top 10 for Agentic Applications for 2026* (OWASP GenAI Security Project, "Version 2026", December 2025, CC BY-SA 4.0), `ASI01`–`ASI10`. Used on AGT codes. A code lists the entry whose description or "Common Examples of the Vulnerability" names this defect; a code that would need a stretch to fit is left unmapped.
 
 A crosswalk names the risk a weakness belongs to. It is not a claim that an instance exploits it, the same reading `cwe` has: an exposure precursor such as AGT-A1B maps to the same entry as its demonstrated form. `tools/validate.py` refuses an unknown key, an ID outside its edition's form, an empty list, and a repeated ID.

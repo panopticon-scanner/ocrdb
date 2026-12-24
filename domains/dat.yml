@@ -563,6 +563,9 @@ entries:
     - Write runs on outer connection instead of the open transaction handle
     - Delete-then-recreate without transaction.atomic (IntegrityError swallowed)
     - Multi-row financial mutation with manual delete-on-error instead of a DB transaction
+    owasp:
+      asvs:
+      - v5.0.0-2.3.3
     criteria: >-
       Qualifies when related multi-statement writes that must be all-or-nothing
       run with no surrounding transaction (or a write runs on the outer

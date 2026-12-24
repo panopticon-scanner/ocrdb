@@ -738,6 +738,66 @@ class TestOwaspCrosswalk(unittest.TestCase):
         self.assertFalse(any("owasp" in e for c, e in codes.items()
                              if c.startswith("AGT-") and agt[c] is None))
 
+    def test_the_asvs_crosswalk_is_the_decided_one(self):
+        # #50 item 2: every SEC, DAT and OPS code was checked against ASVS 5.0.0
+        # and only exact matches are listed. Every code not named here is a
+        # decided UNMAPPED (the reasons are in the #50 item 2 pull request).
+        _, _, codes = validate.validate_schema(_real_docs())
+        asvs = {c: e["owasp"]["asvs"] for c, e in codes.items()
+                if "asvs" in (e.get("owasp") or {})}
+        self.assertEqual(asvs, {
+            "DAT-D1B": ['v5.0.0-2.3.3'],
+            "SEC-A1A": ['v5.0.0-1.2.5'],
+            "SEC-A1B": ['v5.0.0-1.2.5'],
+            "SEC-A2A": ['v5.0.0-1.3.2'],
+            "SEC-A2B": ['v5.0.0-1.5.2'],
+            "SEC-A3A": ['v5.0.0-1.2.4'],
+            "SEC-A4A": ['v5.0.0-1.5.1'],
+            "SEC-A4B": ['v5.0.0-1.5.1'],
+            "SEC-A5A": ['v5.0.0-1.2.4', 'v5.0.0-1.2.6'],
+            "SEC-B1B": ['v5.0.0-1.2.2'],
+            "SEC-B1C": ['v5.0.0-1.2.1'],
+            "SEC-B2A": ['v5.0.0-13.4.2'],
+            "SEC-B2B": ['v5.0.0-16.2.5'],
+            "SEC-B2D": ['v5.0.0-16.5.1'],
+            "SEC-B3A": ['v5.0.0-13.3.1'],
+            "SEC-B3C": ['v5.0.0-13.3.1'],
+            "SEC-B4A": ['v5.0.0-16.2.5'],
+            "SEC-B4C": ['v5.0.0-14.2.7'],
+            "SEC-C1C": ['v5.0.0-8.2.1'],
+            "SEC-C1F": ['v5.0.0-8.2.2'],
+            "SEC-C2A": ['v5.0.0-6.3.1'],
+            "SEC-C2C": ['v5.0.0-6.3.8'],
+            "SEC-C2D": ['v5.0.0-6.5.1', 'v5.0.0-6.8.3'],
+            "SEC-C2E": ['v5.0.0-13.2.1', 'v5.0.0-13.2.3'],
+            "SEC-C3A": ['v5.0.0-11.5.1'],
+            "SEC-C3B": ['v5.0.0-11.3.1', 'v5.0.0-11.3.2', 'v5.0.0-11.4.1', 'v5.0.0-11.4.2'],
+            "SEC-C3C": ['v5.0.0-11.4.2', 'v5.0.0-11.4.3'],
+            "SEC-C3D": ['v5.0.0-12.3.2'],
+            "SEC-C3E": ['v5.0.0-12.3.1'],
+            "SEC-C4C": ['v5.0.0-16.4.2'],
+            "SEC-D1A": ['v5.0.0-5.3.2'],
+            "SEC-D2A": ['v5.0.0-1.3.6'],
+            "SEC-D2B": ['v5.0.0-1.3.6'],
+            "SEC-F1A": ['v5.0.0-16.5.4'],
+            "SEC-H1A": ['v5.0.0-7.2.4'],
+            "SEC-H1B": ['v5.0.0-3.3.1', 'v5.0.0-3.3.2', 'v5.0.0-3.3.4'],
+            "SEC-H1C": ['v5.0.0-7.3.1', 'v5.0.0-7.3.2', 'v5.0.0-7.4.1', 'v5.0.0-10.4.8'],
+            "SEC-H2A": ['v5.0.0-3.5.1', 'v5.0.0-10.2.1'],
+            "SEC-H2B": ['v5.0.0-3.4.2'],
+            "SEC-H2C": ['v5.0.0-3.7.2'],
+            "SEC-H2D": ['v5.0.0-3.4.6'],
+            "SEC-H2E": ['v5.0.0-3.5.5'],
+            "SEC-H3A": ['v5.0.0-9.1.2'],
+            "SEC-H3B": ['v5.0.0-10.4.1'],
+            "SEC-H3C": ['v5.0.0-9.2.1', 'v5.0.0-9.2.3'],
+            "SEC-H3D": ['v5.0.0-6.8.1'],
+            "SEC-H4A": ['v5.0.0-1.3.12'],
+            "SEC-H4B": ['v5.0.0-5.2.1', 'v5.0.0-5.2.3'],
+            "SEC-H4C": ['v5.0.0-4.1.3'],
+        })
+        self.assertTrue(all(i.startswith("v5.0.0-") for ids in asvs.values() for i in ids))
+
     def test_the_schema_walk_reports_it(self):
         d = TestValidateSyntheticErrors()._base_doc()
         d["x.yml"]["entries"]["SEC-A1A"]["owasp"] = {"agentic_2026": ["ASI11"]}
