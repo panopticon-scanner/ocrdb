@@ -49,7 +49,7 @@ entries:                     # one entry per issue code
     iso5055_measure: [security]
     iso25010: [security.integrity]
     odc: {type: checking, trigger: logic-flow}
-    owasp: {top10_2025: A03, asvs: [v5.0.0-3.2.1]}
+    owasp: {top10_2025: A03, asvs: [v5.0.0-3.2.1]}   # agentic_2026: [ASI01] on AGT codes — see "`owasp`"
     cert_rule: []
     sonar_rule: []                    # S-ids; mapping only, no content reuse
     codeql: {tags: [security/cwe/cwe-078]}
@@ -75,6 +75,17 @@ Names the linter/formatter rule that would catch the issue mechanically (e.g. `r
 ### `see_also` (0.1)
 
 Cross-references the single home of a related hazard (per the single-homing rule in the charter). A `COD` leak entry may `see_also` the `TST` test-code-leak variant; a domain that declines a hazard points at the domain that owns it. `see_also` never creates a second identity for the same hazard — it is a pointer, not a duplicate.
+
+### `owasp`
+
+A crosswalk to OWASP projects, one key per project edition, so an ID never has to be read against the
+wrong numbering. Every key is optional; a code with no match has no key, never an empty list.
+
+- `top10_2025` — one OWASP Top 10:2025 category, `A01`–`A10`.
+- `asvs` — a list of OWASP ASVS requirements, each cited with its ASVS version: `v<version>-<chapter>.<section>.<requirement>`, e.g. `v5.0.0-1.2.5`.
+- `agentic_2026` — a list of entries from the *OWASP Top 10 for Agentic Applications for 2026* (OWASP GenAI Security Project, "Version 2026", December 2025, CC BY-SA 4.0), `ASI01`–`ASI10`. Used on AGT codes. A code lists the entry whose description or "Common Examples of the Vulnerability" names this defect; a code that would need a stretch to fit is left unmapped.
+
+A crosswalk names the risk a weakness belongs to. It is not a claim that an instance exploits it, the same reading `cwe` has: an exposure precursor such as AGT-A1B maps to the same entry as its demonstrated form. `tools/validate.py` refuses an unknown key, an ID outside its edition's form, an empty list, and a repeated ID.
 
 ### Guides (0.7.0)
 

@@ -2,6 +2,11 @@
 
 All notable changes to the OCRDb taxonomy. Codes are held stable per release but may change before 1.0 (pre-1.0); see SCHEMA.md stability contract.
 
+## [Unreleased]
+
+- **Schema: `owasp.agentic_2026`.** The `owasp` crosswalk gains a key for the *OWASP Top 10 for Agentic Applications for 2026* (OWASP GenAI Security Project, December 2025): a list of `ASI01`–`ASI10` (SCHEMA "`owasp`"). `tools/validate.py` now checks the whole `owasp` mapping: only known keys, `top10_2025` is `A01`–`A10`, `asvs` and `agentic_2026` are non-empty lists of unique, well-formed IDs. The two older keys are still unused, so no data changed for them (#50).
+- **AGT mapped to OWASP ASI.** 6 of the 16 AGT codes now carry `owasp.agentic_2026`, each checked against the entry's official description and examples: AGT-A1A and AGT-A1B to ASI01 Agent Goal Hijack (A1B as its exposure precursor, noted on the entry), AGT-B1B to ASI02 Tool Misuse and Exploitation and ASI09 Human-Agent Trust Exploitation, and AGT-B1C, AGT-B1D and AGT-E1B to ASI02. The other 10 are left unmapped because no ASI entry matches them exactly: AGT-B1A, AGT-C1A–C1D, AGT-D1A–D1C, AGT-E1A and AGT-F1A (#50).
+
 ## [0.7.0] - 2026-12-10
 
 Schema and content from the one-time 0.7.0 fit audit: one audit seat and one adversarial verify seat per domain over v0.6.0. The raw outputs are in the private ocrdb-docs repo (`audits/0.7.0-fit-audit/`). No code was renamed, moved, split or merged, and no `default_severity` changed: structural changes wait for the 0.8.0 overhaul. The X0X gap codes are listed at the end of this section.
