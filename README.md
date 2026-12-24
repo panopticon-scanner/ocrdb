@@ -6,7 +6,7 @@ correctness, architecture, tests, and quality — with stable identifiers
 OWASP ASVS 5.0 mappings cover 48 of the 87 SEC codes and one DAT code. ASVS is a
 web-application security standard, so most data and operations codes have no ASVS
 requirement to map to. OWASP Top 10 for Agentic Applications mappings cover 6 of the 16 AGT codes.
-The ISO-5055 field is defined in the schema but not yet populated.
+The OWASP Top 10:2025 and ISO-5055 fields are defined in the schema but not yet populated.
 
 **Status: pre-1.0.** Public while the schema and seed taxonomy form; codes may still change before 1.0.
 No domain is ratified until 1.0 — each domain carries a derived lifecycle stage
