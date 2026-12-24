@@ -1,6 +1,6 @@
 # OCRDb — Open Code Review Database
 
-**Status: pre-1.0 (private).** No domain is ratified until the 1.0 release; schema and codes may change freely until then. Each domain carries a derived lifecycle stage (provisional → draft → approved → ratified) — see the canonical ladder in `RATIFICATION.md`.
+**Status: pre-1.0.** No domain is ratified until the 1.0 release; schema and codes may change freely until then. Each domain carries a derived lifecycle stage (provisional → draft → approved → ratified) — see the canonical ladder in `RATIFICATION.md`.
 
 ## Charter
 

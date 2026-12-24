@@ -2,9 +2,10 @@
 
 A hierarchical, severity-graded database of code-review finding types — security,
 correctness, architecture, tests, and quality — with stable identifiers
-(`SEC-A1A`), CWE/ISO-5055/ASVS crosswalks, and a SARIF taxonomy export.
+(`SEC-A1A`), CWE mappings for about half the catalog, and a SARIF taxonomy export.
+OWASP, ASVS and ISO-5055 fields are defined in the schema but not yet populated.
 
-**Status: pre-1.0.** Private while the schema and seed taxonomy form; public at 1.0.
+**Status: pre-1.0.** Public while the schema and seed taxonomy form; codes may still change before 1.0.
 No domain is ratified until 1.0 — each domain carries a derived lifecycle stage
 (provisional → draft → approved → ratified); see the ladder in
 [`RATIFICATION.md`](RATIFICATION.md).
