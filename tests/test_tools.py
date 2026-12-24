@@ -931,6 +931,54 @@ class TestWcag(unittest.TestCase):
         self.assertTrue(any("SEC-A1A" in e and "success criterion" in e for e in errs), errs)
 
 
+class TestStandardsCheck(unittest.TestCase):
+    """#50 item 4: README.md and CHANGELOG.md name only crosswalks some code carries."""
+
+    def setUp(self):
+        import check_standards
+        self.cs = check_standards
+
+    def _named(self, line):
+        return [name for name, rx, _ in self.cs.REGISTRY if rx.search(line)]
+
+    def test_the_registry_is_pinned(self):
+        self.assertEqual([(n, ".".join(p)) for n, _, p in self.cs.REGISTRY], [
+            ("CWE", "cwe"), ("OWASP ASVS", "owasp.asvs"),
+            ("OWASP Top 10 for Agentic Applications", "owasp.agentic_2026"),
+            ("OWASP Top 10:2025", "owasp.top10_2025"),
+            ("ISO/IEC 5055", "iso5055_measure"), ("WCAG", "wcag")])
+
+    def test_top10_and_agentic_never_match_each_other(self):
+        agentic = "the OWASP Top 10 for Agentic Applications for 2026"
+        self.assertEqual(self._named(agentic), ["OWASP Top 10 for Agentic Applications"])
+        for top10 in ("the OWASP Top 10:2025 field", "OWASP Top 10 categories",
+                      "Top 10:2025 A03"):
+            self.assertEqual(self._named(top10), ["OWASP Top 10:2025"], top10)
+
+    def test_iso5055_spellings(self):
+        for line in ("ISO-5055 measures", "ISO/IEC 5055:2021", "ISO 5055"):
+            self.assertEqual(self._named(line), ["ISO/IEC 5055"], line)
+        self.assertEqual(self._named("ISO/IEC 25010"), [])
+
+    def test_reference_only_standards_are_not_crosswalks(self):
+        self.assertEqual(self._named(
+            "OpenSSF, 12-Factor, SRE, Unicode, GDPR and SARIF are cited"), [])
+
+    def test_a_named_but_uncarried_standard_is_reported(self):
+        codes = {"ACC-A1A": {"status": "active", "wcag": ["4.1.2"]},
+                 "SEC-A1A": {"status": "deprecated", "cwe": ["CWE-78"]}}
+        found = self.cs.problems({"README.md": "x\nCWE and WCAG\n"}, codes)
+        self.assertEqual(found, [("README.md", 2, "CWE", "cwe")])
+
+    def test_the_real_docs_name_only_carried_standards(self):
+        texts = {}
+        for fn in self.cs.DOCS:
+            with open(os.path.join(ROOT, fn), encoding="utf-8") as fh:
+                texts[fn] = fh.read()
+        _, _, codes = validate.validate_schema(_real_docs())
+        self.assertEqual(self.cs.problems(texts, codes), [])
+
+
 class TestDatExpansion(unittest.TestCase):
     def _dat(self):
         import validate
