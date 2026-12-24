@@ -14,8 +14,9 @@ setup: ## Get ready from a clean checkout
 	$(PYTHON) -m venv $(VENV)
 	$(PY) -m pip install --quiet --disable-pip-version-check -r requirements-dev.txt
 
-lint: ## Validate the catalog: schema, single-homing, budgets (0 errors)
+lint: ## Validate the catalog (0 errors); the docs name only crosswalks it carries
 	$(PY) tools/validate.py
+	$(PY) tools/check_standards.py
 
 test: ## The tests
 	$(PY) -m unittest discover -s tests

@@ -11,7 +11,7 @@ ISO-5055 measures (security, reliability, performance efficiency, maintainabilit
 They are derived from each code's `cwe` through CISQ's published list of the ISO/IEC 5055
 measures (<https://www.it-cisq.org/coding-rules/>, read 2026-12-24). They have not been
 checked against the ISO/IEC 5055 text itself, and they are characteristic-level labels, not
-a claim of ISO conformance. The OWASP Top 10:2025 field is defined in the schema but not yet populated.
+a claim of ISO conformance.
 
 **Status: pre-1.0.** Public while the schema and seed taxonomy form; codes may still change before 1.0.
 No domain is ratified until 1.0 — each domain carries a derived lifecycle stage
