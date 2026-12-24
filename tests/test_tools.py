@@ -858,8 +858,33 @@ class TestIso5055Derivation(unittest.TestCase):
             "reliability", "security", "performance-efficiency"]))
 
     def test_the_vocabulary_is_enforced(self):
-        for bad in (["efficiency"], ["Security"], [], "security"):
-            self.assertTrue(self._errs(cwe=["CWE-89"], iso5055_measure=bad), bad)
+        for bad in (["efficiency"], ["Security"]):
+            errs = self._errs(cwe=["CWE-89"], iso5055_measure=bad)
+            self.assertTrue(any("not in" in e for e in errs), (bad, errs))
+        for bad in ([], "security"):
+            errs = self._errs(cwe=["CWE-89"], iso5055_measure=bad)
+            self.assertTrue(any("non-empty list" in e for e in errs), (bad, errs))
+
+    def test_an_empty_measure_is_refused_even_when_nothing_derives(self):
+        errs = self._errs(cwe=["CWE-1427"], iso5055_measure=[])
+        self.assertTrue(any("non-empty list" in e for e in errs), errs)
+
+    def test_the_data_file_must_list_the_measures_in_order(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "iso.json")
+            measures = dict(reversed(list(self.data["measures"].items())))
+            with open(path, "w", encoding="utf-8") as fh:
+                json.dump(dict(self.data, measures=measures), fh)
+            with self.assertRaisesRegex(ValueError, "measures must be"):
+                validate.iso5055_cwes(path)
+
+    def test_the_schema_walk_reports_a_missing_measure(self):
+        # The drift check runs over every entry, not just when called directly.
+        d = TestValidateSyntheticErrors()._base_doc()
+        d["x.yml"]["entries"]["SEC-A1A"]["cwe"] = ["CWE-89"]
+        errs = validate.validate_schema(d)[0]
+        self.assertTrue(any("SEC-A1A" in e and "iso5055_measure missing" in e
+                            for e in errs), errs)
 
     def test_the_catalog_derives_58_codes(self):
         _, _, codes = validate.validate_schema(_real_docs())
