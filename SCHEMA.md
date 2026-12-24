@@ -85,6 +85,12 @@ It is **derived, never authored**. A code carries a measure when one of its `cwe
 - `tools/validate.py` checks the field both ways: a code whose `cwe` derives a measure must carry exactly that list, and a code may not carry a measure its `cwe` does not derive. The two fields cannot drift.
 - The list has not been checked against the ISO/IEC 5055 text itself, which is not freely available. The measure is a characteristic-level label. It is not a claim that a code, or code it is found in, conforms to ISO/IEC 5055.
 
+### `wcag`
+
+A list of WCAG success criteria the code's defect fails, cited by number: `"<principle>.<guideline>.<criterion>"`, e.g. `["4.1.2"]`. Source: *Web Content Accessibility Guidelines (WCAG) 2.2*, W3C Recommendation, 12 December 2024 (<https://www.w3.org/TR/2024/REC-WCAG22-20241212/>). Used on ACC codes.
+
+A code lists only the criteria its own text says the defect fails, each checked by number and title against the Recommendation. A criterion the text names as a neighbour or exclusion ("… is not this code") is not listed. `tools/validate.py` checks the form and refuses a repeat. The numbers are strings, so YAML cannot read them as anything else.
+
 ### `owasp`
 
 A crosswalk to OWASP projects, one key per project edition, so an ID never has to be read against the

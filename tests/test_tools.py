@@ -892,6 +892,45 @@ class TestIso5055Derivation(unittest.TestCase):
         self.assertEqual(len(carrying), 58)
 
 
+class TestWcag(unittest.TestCase):
+    """#50 item 4a: `wcag` lists WCAG 2.2 success criteria by number."""
+
+    def _errs(self, wcag):
+        return validate.wcag_errors("ACC-A1A", {"wcag": wcag})
+
+    def test_absent_is_clean(self):
+        self.assertEqual(validate.wcag_errors("ACC-A1A", {}), [])
+
+    def test_well_formed(self):
+        self.assertEqual(self._errs(["1.1.1", "2.4.7", "4.1.2", "1.4.11"]), [])
+
+    def test_malformed_numbers_are_refused(self):
+        for bad in ("4.1", "5.1.1", "0.1.1", "4.1.2.1", "4.01.2", "SC 4.1.2", 4.1, None):
+            self.assertTrue(any("success criterion" in e for e in self._errs([bad])), bad)
+
+    def test_must_be_a_non_empty_list_without_repeats(self):
+        for bad in ([], "4.1.2", None):
+            self.assertTrue(any("non-empty list" in e for e in self._errs(bad)), bad)
+        self.assertTrue(any("repeats" in e for e in self._errs(["4.1.2", "4.1.2"])))
+
+    def test_the_acc_crosswalk_is_the_decided_one(self):
+        # Each list is exactly what the code's own text cites as violated,
+        # checked against WCAG 2.2 (W3C Recommendation, 2024-12-12).
+        _, _, codes = validate.validate_schema(_real_docs())
+        acc = {c: e.get("wcag") for c, e in codes.items() if c.startswith("ACC-")}
+        self.assertEqual(acc, {
+            "ACC-A1A": ["4.1.2"], "ACC-A1B": ["1.1.1"], "ACC-A2A": ["4.1.2"],
+            "ACC-A2B": None, "ACC-B1A": ["2.1.1", "4.1.2"], "ACC-B1B": ["2.4.7"],
+            "ACC-B1C": ["2.1.1"], "ACC-C1A": ["1.3.1", "3.3.2", "4.1.2"],
+            "ACC-D1A": ["4.1.3"], "ACC-E1A": ["1.4.1"], "ACC-F1A": ["2.3.3"]})
+
+    def test_the_schema_walk_reports_it(self):
+        d = TestValidateSyntheticErrors()._base_doc()
+        d["x.yml"]["entries"]["SEC-A1A"]["wcag"] = ["9.9.9"]
+        errs = validate.validate_schema(d)[0]
+        self.assertTrue(any("SEC-A1A" in e and "success criterion" in e for e in errs), errs)
+
+
 class TestDatExpansion(unittest.TestCase):
     def _dat(self):
         import validate
